@@ -44,8 +44,9 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px;box-shadow:0 0 25px #ffea00}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold;z-index:60}
+#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold;z-index:60}
 </style></head><body>
+
 <div class="v">
   <div class="glitch" id="gl"></div>
   <div class="eyes" id="eyes">
@@ -77,8 +78,7 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 <script>
-// ВСТАВЬ СЮДА СВОЙ БЕСПЛАТНЫЙ КЛЮЧ ИЗ GOOGLE AI STUDIO (://google.com)
-var KEY = "ВСТАВЬ_КЛЮЧ_СЮДА";
+var KEY = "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";
 var idleTimer = null;
 var isBusy = false;
 
@@ -114,30 +114,14 @@ function triggerX(){
   }, 450);
 }
 
-// Таймер: Эн сам подаёт голос каждые 28 секунд, если ты молчишь
 function resetIdle(){
   clearTimeout(idleTimer);
   idleTimer = setTimeout(function(){
     if(!isBusy && eyes.style.display !== "none"){
-      sayRandomThought();
+      askBrain("Скажи сам от себя короткую случайную фразу хозяину (1 предложение): либо пожалуйся на жару, либо вспомни Узи, либо поделись мыслью про ретриверов, либо просто дружелюбно поболтай.", true);
     }
     resetIdle();
   }, 28000);
-}
-
-async function sayRandomThought(){
-  if(KEY && KEY !== "ВСТАВЬ_КЛЮЧ_СЮДА"){
-    askBrain("Скажи сам от себя короткую случайную фразу хозяину (1 предложение): либо пожалуйся на жару, либо вспомни Узи, либо поделись мыслью про ретриверов, либо просто дружелюбно поболтай.", true);
-  } else {
-    var phrases = [
-      {t: "Эй, ты там не заскучал? Я тут сижу, проверяю свои датчики!", e: "happy"},
-      {t: "Знаешь, мне кажется, я начинаю немного перегреваться... нет ли поблизости машинного масла?", e: "scared"},
-      {t: "Ой, я только что вспомнил один крутой факт про золотистых ретриверов! Хочешь расскажу?", e: "dog"},
-      {t: "Интересно, чем сейчас занимается Узи... надеюсь, она ничего не взорвала!", e: "confused"}
-    ];
-    var p = phrases[Math.floor(Math.random() * phrases.length)];
-    say(p.t, p.e);
-  }
 }
 
 function say(t, emo){
@@ -168,19 +152,29 @@ function say(t, emo){
 
 async function askBrain(q, isAuto){
   if(!isAuto) m("confused");
-  if(!KEY || KEY=="ВСТАВЬ_КЛЮЧ_СЮДА"){
-    say("Вставь свой ключ от ИИ в строчку KEY, чтобы я мог думать сам!", "scared");
-    return;
-  }
   try{
-    var prompt = "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно. Запрос: " + q;
-    var r = await fetch("https://googleapis.com" + KEY, {
+    var r = await fetch("https://groq.com", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + KEY
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          {
+            role: "system",
+            content: "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно."
+          },
+          {
+            role: "user",
+            content: q
+          }
+        ]
+      })
     });
     var d = await r.json();
-    var ans = d.candidates.content.parts.text;
+    var ans = d.choices.message.content;
     var emo = "n";
     if(ans.indexOf("[HAPPY]")>-1) emo = "happy";
     else if(ans.indexOf("[SCARED]")>-1) emo = "scared";
@@ -189,7 +183,7 @@ async function askBrain(q, isAuto){
     ans = ans.replace(/\[.*?\]/g, "").trim();
     say(ans, emo);
   }catch(e){
-    say("Ой, у меня сбой связи с нейросетью! Проверь ключ или интернет.", "scared");
+    say("Ой, у меня сбой связи с нейросетью! Проверь интернет.", "scared");
   }
 }
 
@@ -199,4 +193,19 @@ function talk(){
   if(!R){btn.innerText="Не поддерживается";return;}
   var r=new R();r.lang="ru-RU";
   r.onstart=function(){isBusy=true;btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю...";};
+  r.onend=function(){isBusy=false;btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить";};
+  r.onerror=function(e){isBusy=false;btn.innerText="Ошибка: "+e.error;};
+  r.onresult=function(e){
+    var q=e.results.item(0).item(0).transcript.toLowerCase();
+    btn.innerText="Услышал: "+q;
+    setTimeout(function(){btn.innerText="🎤 Говорить";},2000);
+    cmd(q);
+  };
+  r.start();
+}
+
+function cmd(q){
+  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){triggerX();}
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
   
