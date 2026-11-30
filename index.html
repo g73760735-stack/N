@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.v{height:55%;display:flex;align-items:center;justify-content:center;gap:12vw}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.v{height:65%;display:flex;align-items:center;justify-content:center;gap:12vw}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
@@ -12,7 +12,7 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;di
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 @keyframes sp{100%{transform:rotate(360deg)}}
 button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold}
-#sub{margin-top:15px;max-width:85%;text-align:center;font-size:16px;min-height:40px;color:#ffea00}
+#sub{margin-top:12px;max-width:85%;text-align:center;font-size:15px;color:#ffea00}
 </style></head><body>
 <div class="v">
   <div class="e" id="e1"></div>
@@ -34,10 +34,8 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 <div id="sub">Система N готова!</div>
-
 <script>
-var audio = new Audio();
-
+var a=new Audio();
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
   e2.style.display=t=="n"?"block":"none";
@@ -47,57 +45,17 @@ function m(t){
   sm.style.display=t=="s"?"block":"none";
   st.style.display=t=="t"?"block":"none";
 }
-
-function speak(text){
-  sub.innerText = "N: " + text;
-  audio.pause();
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
-  
-  audio.src = "https://streamelements.com" + encodeURIComponent(text);
-  audio.playbackRate = 1.12;
-  audio.play().catch(function(){
-    if('speechSynthesis' in window){
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "ru-RU";
-      u.pitch = 0.65;
-      u.rate = 1.1;
-      window.speechSynthesis.speak(u);
-    }
+function say(t){
+  sub.innerText="N: "+t;
+  a.pause();
+  a.src="https://streamelements.com"+encodeURIComponent(t);
+  a.playbackRate=1.12;
+  a.play().catch(function(){
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang="ru-RU";u.pitch=0.65;u.rate=1.1;
+    speechSynthesis.speak(u);
   });
 }
-
-function askAI(q){
-  sub.innerText = "N думает...";
-  if(q.includes("привет")||q.includes("хай")||q.includes("ку")) return speak("Привет! Я серийный дрон Эн! Очень рад тебя видеть!");
-  if(q.includes("как дела")) return speak("Всё супер! Системы охлаждения в норме, готов к приключениям!");
-  if(q.includes("кто ты")||q.includes("зовут")) return speak("Я дрон-демонтажник Эн! Я добрый и люблю заводить друзей!");
-  if(q.includes("узи")) return speak("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном.");
-  if(q.includes("ви")) return speak("Ви из моего отряда! Она очень сильная, но бывает пугающей.");
-  if(q.includes("джей")) return speak("Джей — наш командир отряда. Она вечно называет меня бесполезным!");
-  if(q.includes("син")) return speak("Син... носительница Абсолют Солвера. От воспоминаний о ней у меня сбоит память.");
-  if(q.includes("собак")||q.includes("ретривер")) return speak("Обожаю золотистых ретриверов! У меня целая папка с фактами про этих милых пёсиков!");
-  if(q.includes("время")||q.includes("час")) return speak("Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
-
-  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi, "").trim();
-  if(clean.length > 1){
-    var s = document.createElement("script");
-    var cb = "w_" + Math.floor(Math.random()*99999);
-    window[cb] = function(d){
-      delete window[cb];
-      s.remove();
-      if(d && d[2] && d[2][0] && d[2][0].length > 10){
-        speak(d[2][0].split(".").slice(0, 2).join(".") + ".");
-      } else {
-        speak("Мои сенсоры пока не нашли точного ответа про " + clean + ", спроси что-нибудь ещё!");
-      }
-    };
-    s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
-    document.body.appendChild(s);
-  } else {
-    speak("Повтори вопрос чуть чётче, я внимательно слушаю!");
-  }
-}
-
 function talk(){
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){btn.innerText="Не поддерживается";return;}
@@ -113,14 +71,32 @@ function talk(){
   };
   r.start();
 }
-
 function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");speak("Боевой режим активирован!");}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");speak("Внимание! Критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");speak("Перехожу в спящий режим. Спокойной ночи!");}
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");speak("Абсолют Солвер запущен!");}
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");speak("Система остановлена.");}
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){m("n");speak("Привет! Я снова в норме!");}
-  else {askAI(q);}
+  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");say("Боевой режим активирован!");}
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
+  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");say("Абсолют Солвер запущен!");}
+  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");say("Система остановлена.");}
+  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){m("n");say("Привет! Я снова в норме!");}
+  else if(q.includes("привет")||q.includes("хай")||q.includes("ку"))say("Привет! Я серийный дрон Эн! Рад тебя видеть!");
+  else if(q.includes("как дела"))say("Всё супер! Правда, нужно следить за температурой без машинного масла.");
+  else if(q.includes("кто ты")||q.includes("зовут"))say("Я дрон-демонтажник Эн! Я добрый и люблю заводить друзей!");
+  else if(q.includes("узи"))say("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном.");
+  else if(q.includes("ви"))say("Ви из моего отряда! Она очень сильная, но бывает пугающей.");
+  else if(q.includes("джей"))say("Джей — наш командир. Она вечно называет меня бесполезным!");
+  else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний о ней у меня сбоит память.");
+  else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов! У меня целая папка с фактами про этих милых пёсиков!");
+  else{
+    var c=q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi,"").trim();
+    var s=document.createElement("script");
+    var cb="w"+Math.floor(Math.random()*9999);
+    window[cb]=function(d){
+      delete window[cb];s.remove();
+      if(d[2]&&d[2][0])say(d[2][0].split(".")[0]+".");
+      else say("В моей памяти пока нет точного ответа про "+c+", спроси что-нибудь другое!");
+    };
+    s.src="https://wikipedia.org"+encodeURIComponent(c)+"&limit=1&format=json&callback="+cb;
+    document.body.appendChild(s);
+  }
 }
 </script></body></html>
