@@ -33,7 +33,6 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <div class="er" id="er">⚠ ERROR</div>
   <div class="sm" id="sm">SLEEP MODE</div>
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
-  
   <div class="br" id="br">
     <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
       <polygon points="35,45 55,40 60,55 42,60" fill="#000" stroke="#ffea00" stroke-width="1"/>
@@ -71,10 +70,9 @@ function say(t){
     window.speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
     u.lang="ru-RU";
-    var voices=window.speechSynthesis.getVoices().filter(v=>v.lang.includes("ru"));
-    var male=voices.find(v=>/dmitry|pavel|maxim|yuri|male|муж/i.test(v.name));
-    if(male){ u.voice=male; u.pitch=1.1; }
-    else { u.pitch=0.6; }
+    var v=window.speechSynthesis.getVoices().filter(x=>x.lang.includes("ru"));
+    var male=v.find(x=>/dmitry|pavel|maxim|yuri|male|муж/i.test(x.name));
+    if(male){u.voice=male;u.pitch=1.1;}else{u.pitch=0.6;}
     u.rate=1.1;
     window.speechSynthesis.speak(u);
   }catch(e){}
@@ -96,22 +94,8 @@ function talk(){
   r.start();
 }
 
-function smartFallback(q){
-  var replies = [
-    "Ого, интересная тема! Мои процессоры дрона считают, что это звучит очень круто!",
-    "Хм, в особняке Эллиотов нас такому не учили, но я всегда рад поболтать с тобой об этом!",
-    "Знаешь, даже Узи бы задумалась над этим вопросом! Расскажи, что ты сам об этом думаешь?",
-    "Мои нейросети обработали твой запрос! Главное — не перегреваться и держать хвост пистолетом!",
-    "Звучит как отличный план! Только давай без взрывов, как с ядром Коппер-9!"
-  ];
-  var idx = q.length % replies.length;
-  say(replies[idx]);
-}
-
 function cmd(q){
-  var words = q.replace(/[.,!?]/g, "").split(/\s+/);
-
-  // 1. Визуальные режимы
+  var w=q.replace(/[.,!?]/g,"").split(" ");
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");say("Боевой режим активирован!");}
   else if(q.includes("полом")||q.includes("слом")||q.includes("разб")||q.includes("трещ")||q.includes("удар")||q.includes("глюк")||q.includes("повреж")){m("b");say("Ой-ой! Мой дисплей треснул! Кажется, я получил повреждение!");}
   else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
@@ -119,21 +103,27 @@ function cmd(q){
   else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");say("Абсолют Солвер запущен!");}
   else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");say("Система остановлена.");}
   else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")||q.includes("почин")||q.includes("ремонт")){m("n");say("Ура! Дисплей восстановлен, я снова в норме!");}
-
-  // 2. Лор и характер Эна
-  else if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||words.includes("ку"))say("Привет! Я серийный дрон-демонтажник Эн! Очень рад тебя видеть!");
-  else if(q.includes("как дела")||q.includes("ты как")||q.includes("настроен"))say("У меня всё супер! Правда, нужно следить за охлаждением, чтобы не перегреться!");
-  else if(q.includes("кто ты")||q.includes("зовут")||q.includes("о себе"))say("Я серийный дрон-демонтажник Эн! Раньше я был обычным дворецким в особняке Эллиотов, а потом нас отправили на Коппер-9.");
-  else if(q.includes("пита")||q.includes("ешь")||q.includes("еда")||q.includes("пьешь")||q.includes("пьёшь")||q.includes("масло")||q.includes("голод"))say("Я питаюсь тёплым машинным маслом рабочих дронов! Без него я могу перегреться и сгореть на солнце. А ещё я просто обожаю печеньки!");
-  else if(q.includes("умеешь")||q.includes("способн")||q.includes("оружи")||q.includes("пушк")||q.includes("арсенал")||q.includes("сража")||q.includes("можешь"))say("В мои руки встроены острые лезвия, пулемёты, ракетницы, лазерные пушки и бензопилы! А ещё у меня есть огромные металлические крылья и хвост с нанитовой кислотой!");
+  else if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||w.includes("ку"))say("Привет! Я серийный дрон-демонтажник Эн! Очень рад тебя видеть!");
+  else if(q.includes("как дела")||q.includes("ты как"))say("У меня всё супер! Правда, нужно следить за охлаждением, чтобы не перегреться!");
+  else if(q.includes("кто ты")||q.includes("зовут")||q.includes("о себе"))say("Я серийный дрон-демонтажник Эн! Раньше я был дворецким в особняке Эллиотов, а потом нас отправили на Коппер-9.");
+  else if(q.includes("пита")||q.includes("ешь")||q.includes("еда")||q.includes("пьешь")||q.includes("пьёшь")||q.includes("масло")||q.includes("голод"))say("Я питаюсь тёплым машинным маслом рабочих дронов! Без него я могу перегреться. А ещё я обожаю печеньки!");
+  else if(q.includes("умеешь")||q.includes("способн")||q.includes("оружи")||q.includes("пушк")||q.includes("арсенал")||q.includes("сража")||q.includes("можешь"))say("В мои руки встроены острые лезвия, пулемёты, ракетницы, лазеры и бензопилы! А ещё у меня есть огромные металлические крылья и хвост с нанитовой кислотой!");
   else if(q.includes("хвост")||q.includes("кислот")||q.includes("нанит"))say("На конце моего хвоста шприц с жёлтой нанитовой кислотой! Она разъедает всё, но моя слюна может её нейтрализовать!");
   else if(q.includes("узи"))say("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном, но вместе мы отличная команда!");
-  else if(words.includes("ви") || words.includes("v"))say("Ви из моего отряда! Она очень сильная и любит всё крушить, но в глубине души она заботится о нас.");
-  else if(q.includes("джей"))say("Джей — наш командир отряда. Она вечно называет меня бесполезным и обожает брендовые ручки от Джей-Си Дженсон!");
-  else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний об особняке и подвале у меня до сих пор сбоит память.");
+  else if(w.includes("ви")||w.includes("v"))say("Ви из моего отряда! Она очень сильная и любит всё крушить, но в глубине души она заботится о нас.");
+  else if(q.includes("джей"))say("Джей — наш командир отряда. Она вечно называет меня бесполезным и обожает брендовые ручки!");
+  else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний об особняке у меня до сих пор сбоит память.");
   else if(q.includes("тесса"))say("Тесса спасла нас со свалки в особняке и дала нам одежду и волосы. Она была очень доброй!");
   else if(q.includes("коппер")||q.includes("планет")||q.includes("где ты")||q.includes("где мы"))say("Мы на ледяной планете Коппер-9! Люди случайно взорвали её ядро, и теперь здесь вечная зима.");
-  else if(q.includes("прошл")||q.includes("особняк")||q.includes("дворецк"))say("Раньше я был простым дроном-рабочим и служил дворецким в особняке Эллиотов, пока Син не переделала нас в дронов-убийц.");
+  else if(q.includes("прошл")||q.includes("особняк")||q.includes("дворецк"))say("Раньше я был простым дроном-рабочим и служил дворецким в особняке Эллиотов, пока Син не переделала нас.");
   else if(q.includes("хобби")||q.includes("рису")||q.includes("любишь делать"))say("Я очень люблю рисовать мангу и комиксы! Правда, получается немного кривовато, но с душой!");
   else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов! У меня в памяти даже есть отдельная папка с фактами про этих милых пёсиков!");
+  else if(q.includes("время")||q.includes("сколько времени")||q.includes("час"))say("Сейчас ровно "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
+  else if(q.includes("молодец")||q.includes("крут")||q.includes("класс")||q.includes("спасибо"))say("Ой, спасибо огромное! Я правда очень стараюсь быть полезным!");
+  else{
+    var ans=[
+      "Ого, интересная тема! Мои процессоры дрона считают, что это звучит очень круто!",
+      "Хм, в особняке Эллиотов нас такому не учили, но я всегда рад поболтать с тобой об этом!",
+      "Знаешь, даже Узи бы задумалась над этим вопросом! Расскажи, что ты сам об этом думаешь?",
+      "Мои нейросети обработали твой запрос! Главное — не перегреваться и держать хвост пистолетом!",
   
