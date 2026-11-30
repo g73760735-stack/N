@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
+.v{height:55%;display:flex;align-items:center;justify-content:center;gap:12vw}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
@@ -11,8 +11,9 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;di
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px;box-shadow:0 0 25px #ffea00}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold}
-#sub{margin-top:15px;max-width:85%;text-align:center;font-size:16px;min-height:40px;color:#ffea00}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:14px 24px;border-radius:14px;font-size:18px;font-weight:bold}
+#sub{margin-top:15px;max-width:85%;text-align:center;font-size:16px;min-height:45px;color:#ffea00}
 </style></head><body>
 <div class="v">
   <div class="e" id="e1"></div>
@@ -32,11 +33,43 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <div class="sm" id="sm">SLEEP MODE</div>
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
-<button id="btn" onclick="talk()">🎤 Говорить</button>
-<div id="sub">Система N (Версия 7.0 - Мальчиковый голос)</div>
+<div class="controls">
+  <button id="btn" onclick="talk()">🎤 Говорить</button>
+  <button id="vbtn" onclick="nextVoice()">🔊 Голос: Авто</button>
+</div>
+<div id="sub">Система N (Версия 8.0 - Память мульта)</div>
 
 <script>
-let currentAudio = null;
+let voiceIndex = -1;
+let ruVoices = [];
+let lastTopic = ""; // Память диалога
+
+function loadVoices(){
+  if('speechSynthesis' in window){
+    ruVoices = window.speechSynthesis.getVoices().filter(v => v.lang.includes("ru"));
+    // Автоматически ищем мужской голос, если еще не выбран
+    if(voiceIndex === -1 && ruVoices.length > 0){
+      let boyIdx = ruVoices.findIndex(v => /dmitry|pavel|maxim|yuri|male|муж/i.test(v.name));
+      if(boyIdx !== -1) voiceIndex = boyIdx;
+    }
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+// Переключение голосов вручную кнопкой
+function nextVoice(){
+  loadVoices();
+  if(ruVoices.length === 0){
+    speak("В системе доступен только один базовый голос, я настроил его под парня!");
+    return;
+  }
+  voiceIndex = (voiceIndex + 1) % ruVoices.length;
+  vbtn.innerText = "🔊 Голос: " + (voiceIndex + 1) + "/" + ruVoices.length;
+  speak("Привет! Проверка голоса номер " + (voiceIndex + 1) + ". Как звучит?");
+}
 
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
@@ -48,68 +81,98 @@ function m(t){
   st.style.display=t=="t"?"block":"none";
 }
 
-// Настоящий мужской/мальчиковый голос через аудио-поток
 function speak(text){
   sub.innerText = "N: " + text;
-  if(currentAudio){ currentAudio.pause(); currentAudio = null; }
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-  // Используем мужской голос из открытого TTS (speaker=ermil или zahar — молодые мужские голоса)
-  let audioUrl = "https://yandex.net" + encodeURIComponent(text) + "&lang=ru_RU&speaker=ermil&emotion=good&format=mp3";
-  let audio = new Audio(audioUrl);
-  currentAudio = audio;
-  
-  audio.play().catch(() => {
-    // Запасной вариант через стандартный синтезатор с пониженным тоном
-    if('speechSynthesis' in window){
-      let u = new SpeechSynthesisUtterance(text);
-      u.lang = "ru-RU";
-      u.pitch = 0.75; // Делаем голос ниже (мальчиковый)
-      u.rate = 1.1;
-      window.speechSynthesis.speak(u);
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = "ru-RU";
+    loadVoices();
+    if(voiceIndex >= 0 && ruVoices[voiceIndex]){
+      u.voice = ruVoices[voiceIndex];
+      // Если голос мужской — делаем чуть моложе; если женский — сильно понижаем до мужского
+      let isMale = /dmitry|pavel|maxim|yuri|male|муж/i.test(ruVoices[voiceIndex].name);
+      u.pitch = isMale ? 1.15 : 0.65;
+    } else {
+      u.pitch = 0.65; // Понижаем тон до мужского/подросткового
     }
-  });
+    u.rate = 1.08;
+    window.speechSynthesis.speak(u);
+  }
 }
 
-// Умный мозг N + поиск фактов в реальном времени
+// База памяти из мультсериала «Дроны-убийцы» + умный поиск
 function askAI(q){
-  sub.innerText = "N думает...";
+  sub.innerText = "N вспоминает...";
   
-  // 1. Быстрые живые диалоги в характере N
-  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||q.includes("ку")) return speak("Привет! Я серийный дрон N! Очень рад с тобой поболтать!");
-  if(q.includes("как дела")||q.includes("ты как")||q.includes("что нового")) return speak("У меня всё просто отлично! Системы охлаждения в норме, настроение супер!");
-  if(q.includes("кто ты")||q.includes("как тебя зовут")||q.includes("ты кто")) return speak("Я дрон-демонтажник N! Вообще-то я добрый, люблю рисовать и заводить друзей!");
-  if(q.includes("узи")) return speak("Узи просто крутая! Правда, её рельсотрон меня немного пугает.");
-  if(q.includes("ви")||q.includes("джей")) return speak("Ви и Джей из моего отряда! Иногда они строгие, но я всё равно стараюсь быть хорошим напарником.");
+  // Память из мультсериала (лор Дронов-убийц)
+  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||q.includes("ку")) return speak("Привет! Я серийный дрон N! Очень рад тебя видеть!");
+  if(q.includes("как дела")||q.includes("ты как")) return speak("Всё просто супер! Правда, немного хочется тёплого машинного масла, чтобы не перегреться.");
+  if(q.includes("кто ты")||q.includes("как тебя зовут")||q.includes("расскажи о себе")) return speak("Я серийный дрон-демонтажник N! Меня прислали на Коппер-9, но я подружился с рабочими дронами вместо того, чтобы их ломать.");
+  if(q.includes("узи")) { lastTopic = "узи"; return speak("Узи — моя лучшая подруга! Она крутая, бунтарка и сделала крутой рельсотрон, хоть иногда и кричит на меня."); }
+  if(q.includes("ви")) { lastTopic = "ви"; return speak("Ви из моего отряда! Раньше я в неё влюблялся, она очень сильная, но бывает пугающей."); }
+  if(q.includes("джей")) { lastTopic = "джей"; return speak("Джей — наш командир отряда. Она вечно называет меня бесполезным и обожает корпорацию Джей-Си Дженсон."); }
+  if(q.includes("син")||q.includes("cyn")||q.includes("солвер")) return speak("Син... она носительница Абсолют Солвера. От воспоминаний об особняке Эллиотов у меня до сих пор сбоит память.");
+  if(q.includes("тесса")) return speak("Тесса спасла нас на свалке в особняке и дала нам одежду и волосы. Она была очень доброй!");
+  if(q.includes("планет")||q.includes("коппер")||q.includes("где ты")) return speak("Мы на ледяной планете Коппер-9! Тут вечная зима после того, как люди взорвали ядро планеты.");
+  if(q.includes("еда")||q.includes("ешь")||q.includes("масло")||q.includes("печень")) return speak("Мне нужно тёплое машинное масло, чтобы не перегреться на солнце! А ещё я обожаю печеньки!");
+  if(q.includes("собак")||q.includes("ретривер")||q.includes("животн")) return speak("ОБОЖАЮ золотистых ретриверов! У меня даже есть папка в памяти про то, какие они милые и пушистые!");
+  if(q.includes("хобби")||q.includes("любишь делать")||q.includes("рису")) return speak("Я очень люблю рисовать мангу и комиксы! Правда, получается немного кривовато, но с душой!");
   if(q.includes("время")||q.includes("сколько времени")||q.includes("час")) return speak("Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
-  if(q.includes("дата")||q.includes("какое число")||q.includes("день")) return speak("Сегодня " + new Date().toLocaleDateString("ru-RU"));
-  if(q.includes("молодец")||q.includes("крут")||q.includes("класс")||q.includes("супер")) return speak("Ой, спасибо огромное! Я правда очень стараюсь!");
-  if(q.includes("анекдот")||q.includes("шутк")||q.includes("рассмеши")) return speak("Знаешь, почему роботы не боятся грозы? Потому что у нас железные нервы! Ха-ха!");
-  if(q.includes("умеешь")||q.includes("можешь")) return speak("Я умею включать боевой режим икс, запускать Абсолют Солвер, уходить в сон и отвечать на твои вопросы!");
+  if(q.includes("анекдот")||q.includes("шутк")) return speak("Почему дрон-рабочий не пошёл на вечеринку? Потому что у него зависла система! Ха-ха!");
+  if(q.includes("а что ещё")||q.includes("подробнее") && lastTopic === "узи") return speak("А ещё Узи заражена Абсолют Солвером, и мы вместе пытаемся разгадать тайну лаборатории Кэбин Фивер!");
 
-  // 2. Поиск реальных знаний через JSONP (не блокируется ни одним приложением!)
-  let cleanQuery = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi, "").trim();
-  if(cleanQuery.length > 2){
+  // Реальный поиск фактов на любые другие вопросы (исправленная версия)
+  let cleanQuery = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему|зачем|как работает/gi, "").trim();
+  if(cleanQuery.length > 1){
     let script = document.createElement("script");
     let cbName = "wikiCb_" + Math.floor(Math.random()*100000);
     window[cbName] = function(data){
       delete window[cbName];
       script.remove();
-      if(data && data && data){
-        let answer = data.split(".").slice(0, 2).join(".") + ".";
-        speak("Вот что я нашёл в базе данных! " + answer);
+      // Исправлено: берем первый найденный заголовок и описание
+      if(data && data[1] && data[1].length > 0){
+        let title = data[1][0];
+        let desc = (data[2] && data[2][0]) ? data[2][0] : "";
+        if(desc.length > 10){
+          let shortDesc = desc.split(".").slice(0, 2).join(".") + ".";
+          speak("Я нашёл в базе данных! " + shortDesc);
+        } else {
+          // Если краткого описания нет — запрашиваем полный абзац статьи
+          fetchFullWiki(title);
+        }
       } else {
-        speak("Хм, интересный вопрос! Мои нейросети это обдумали — звучит круто, но в моей базе пока мало данных об этом!");
+        speak("Хм, в моей памяти дрона об этом пока ничего нет, но звучит очень круто!");
       }
     };
     script.src = "https://wikipedia.org" + encodeURIComponent(cleanQuery) + "&limit=1&format=json&callback=" + cbName;
     script.onerror = function(){
-      speak("Мои процессоры обработали твой запрос: " + q + ". Звучит очень интересно!");
+      speak("Не могу достучаться до облачной базы знаний, проверь интернет!");
     };
     document.body.appendChild(script);
   } else {
-    speak("Ого, интересная мысль! Расскажи мне об этом подробнее!");
+    speak("Повтори вопрос чуть подробнее, я внимательно слушаю!");
   }
+}
+
+function fetchFullWiki(title){
+  let script = document.createElement("script");
+  let cbName = "wikiFull_" + Math.floor(Math.random()*100000);
+  window[cbName] = function(data){
+    delete window[cbName];
+    script.remove();
+    try {
+      let pages = data.query.pages;
+      let pageId = Object.keys(pages)[0];
+      let extract = pages[pageId].extract;
+      let shortText = extract.split(".").slice(0, 2).join(".") + ".";
+      speak(shortText);
+    } catch(e) {
+      speak("Я знаю про " + title + ", но файлы в моей памяти немного зашифрованы!");
+    }
+  };
+  script.src = "https://wikipedia.org" + encodeURIComponent(title) + "&format=json&callback=" + cbName;
+  document.body.appendChild(script);
 }
 
 function talk(){
@@ -117,24 +180,4 @@ function talk(){
   if(!R){btn.innerText="Не поддерживается";return;}
   let r=new R();r.lang="ru-RU";
   r.onstart=()=>{btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю..."};
-  r.onend=()=>{btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить"};
-  r.onerror=e=>{btn.innerText="Ошибка: "+e.error};
-  r.onresult=e=>{
-    let q=e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText="Услышал: "+q;
-    setTimeout(()=>btn.innerText="🎤 Говорить",2000);
-    cmd(q);
-  };
-  r.start();
-}
-
-function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");speak("Боевой режим активирован!");}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");speak("Внимание! Обнаружена критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");speak("Перехожу в спящий режим. Спокойной ночи!");}
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");speak("Абсолют Солвер запущен!");}
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");speak("Система остановлена.");}
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){m("n");speak("Привет! Я снова в норме!");}
-  else {askAI(q);}
-}
-</script></body></html>
+  
