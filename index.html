@@ -4,7 +4,9 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;di
 body.hot{background:#220000}
 body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.18) 0px,rgba(0,0,0,0.18) 2px,transparent 2px,transparent 4px);pointer-events:none;z-index:50}
 
-.v{height:65%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+.key-btn{position:fixed;top:12px;left:12px;background:#111;border:1px solid #ffea00;color:#ffea00;padding:8px 12px;border-radius:8px;font-size:16px;z-index:70}
+
+.v{height:65%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
 .eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:look 7s infinite ease-in-out}
 @keyframes look{0%,40%,100%{transform:translate(0,0)}45%,55%{transform:translate(-14px,-6px)}65%,75%{transform:translate(14px,4px)}}
 
@@ -47,6 +49,8 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 #btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold;z-index:60}
 </style></head><body>
 
+<button class="key-btn" onclick="setKey()">🔑</button>
+
 <div class="v">
   <div class="glitch" id="gl"></div>
   <div class="eyes" id="eyes">
@@ -78,9 +82,18 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 <script>
-var KEY = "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";
+var KEY = localStorage.getItem("n_groq_key") || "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";
 var idleTimer = null;
 var isBusy = false;
+
+function setKey(){
+  var k = prompt("Вставь свой API ключ от Groq:", KEY);
+  if(k && k.trim().length > 10){
+    KEY = k.trim();
+    localStorage.setItem("n_groq_key", KEY);
+    say("Ура! Ключ сохранён! Теперь я могу думать сам!", "happy");
+  }
+}
 
 function m(t){
   eyes.className = "eyes";
@@ -174,7 +187,7 @@ async function askBrain(q, isAuto){
       })
     });
     var d = await r.json();
-    var ans = d.choices.message.content;
+    var ans = d.choices.at(0).message.content;
     var emo = "n";
     if(ans.indexOf("[HAPPY]")>-1) emo = "happy";
     else if(ans.indexOf("[SCARED]")>-1) emo = "scared";
@@ -183,7 +196,7 @@ async function askBrain(q, isAuto){
     ans = ans.replace(/\[.*?\]/g, "").trim();
     say(ans, emo);
   }catch(e){
-    say("Ой, у меня сбой связи с нейросетью! Проверь интернет.", "scared");
+    say("Ой, у меня сбой связи с нейросетью! Проверь интернет или ключ.", "scared");
   }
 }
 
@@ -198,14 +211,4 @@ function talk(){
   r.onresult=function(e){
     var q=e.results.item(0).item(0).transcript.toLowerCase();
     btn.innerText="Услышал: "+q;
-    setTimeout(function(){btn.innerText="🎤 Говорить";},2000);
-    cmd(q);
-  };
-  r.start();
-}
-
-function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){triggerX();}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
   
