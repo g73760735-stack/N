@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.v{height:65%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
 .x,.er,.sm,.sv,.st,.br{display:none;font-weight:bold}
@@ -11,10 +11,9 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;di
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px;box-shadow:0 0 25px #ffea00}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 @keyframes sp{100%{transform:rotate(360deg)}}
-.br{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;animation:gl 0.2s infinite}
-@keyframes gl{0%,100%{transform:translate(0,0)}50%{transform:translate(-3px,2px)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold;z-index:10}
-#sub{margin-top:12px;max-width:85%;text-align:center;font-size:15px;color:#ffea00;z-index:10}
+.br{position:absolute;inset:0;pointer-events:none}
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold}
+#sub{margin-top:12px;max-width:85%;text-align:center;font-size:15px;color:#ffea00}
 </style></head><body>
 <div class="v">
   <div class="e" id="e1"></div>
@@ -22,9 +21,9 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-    <line x1="50,24" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="73" y1="64" x2="87,72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
     <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
@@ -34,22 +33,18 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <div class="sm" id="sm">SLEEP MODE</div>
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
   <div class="br" id="br">
-    <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <svg width="100%" height="100%" viewBox="0 0 100 100">
       <polygon points="35,45 55,40 60,55 42,60" fill="#000" stroke="#ffea00" stroke-width="1"/>
-      <polyline points="45,50 10,15 0,20" fill="none" stroke="#ffea00" stroke-width="1.2"/>
-      <polyline points="45,50 85,10 100,5" fill="none" stroke="#ffea00" stroke-width="1.2"/>
-      <polyline points="45,50 90,85 100,95" fill="none" stroke="#ffea00" stroke-width="1.2"/>
-      <polyline points="45,50 15,90 5,100" fill="none" stroke="#ffea00" stroke-width="1.2"/>
-      <polyline points="45,50 50,0" fill="none" stroke="#ffea00" stroke-width="0.8"/>
-      <polyline points="45,50 0,55" fill="none" stroke="#ffea00" stroke-width="0.8"/>
-      <polyline points="45,50 100,48" fill="none" stroke="#ffea00" stroke-width="0.8"/>
-      <polyline points="25,30 48,25 68,28 72,52 65,70 30,72 22,52 25,30" fill="none" stroke="#ffea00" stroke-width="0.7"/>
-      <text x="50" y="90" fill="#ff2a2a" font-size="6.5" font-weight="bold" text-anchor="middle">⚠ DISPLAY DAMAGED</text>
+      <line x1="45" y1="50" x2="5" y2="15" stroke="#ffea00" stroke-width="1.2"/>
+      <line x1="45" y1="50" x2="95" y2="10" stroke="#ffea00" stroke-width="1.2"/>
+      <line x1="45" y1="50" x2="95" y2="90" stroke="#ffea00" stroke-width="1.2"/>
+      <line x1="45" y1="50" x2="5" y2="95" stroke="#ffea00" stroke-width="1.2"/>
+      <text x="50" y="90" fill="#ff2a2a" font-size="6" text-anchor="middle">⚠ DISPLAY DAMAGED</text>
     </svg>
   </div>
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
-<div id="sub">Система N готова!</div>
+<div id="sub">N готов!</div>
 <script>
 function m(t){
   e1.style.display=(t=="n"||t=="v"||t=="b")?"block":"none";
@@ -63,21 +58,15 @@ function m(t){
   st.style.display=t=="t"?"block":"none";
   br.style.display=t=="b"?"block":"none";
 }
-
 function say(t){
   sub.innerText="N: "+t;
   try{
-    window.speechSynthesis.cancel();
+    speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
-    u.lang="ru-RU";
-    var v=window.speechSynthesis.getVoices().filter(x=>x.lang.includes("ru"));
-    var male=v.find(x=>/dmitry|pavel|maxim|yuri|male|муж/i.test(x.name));
-    if(male){u.voice=male;u.pitch=1.1;}else{u.pitch=0.6;}
-    u.rate=1.1;
-    window.speechSynthesis.speak(u);
+    u.lang="ru-RU";u.pitch=0.6;u.rate=1.1;
+    speechSynthesis.speak(u);
   }catch(e){}
 }
-
 function talk(){
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){btn.innerText="Не поддерживается";return;}
@@ -93,37 +82,26 @@ function talk(){
   };
   r.start();
 }
-
 function cmd(q){
-  var w=q.replace(/[.,!?]/g,"").split(" ");
+  var w=q.split(" ");
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");say("Боевой режим активирован!");}
-  else if(q.includes("полом")||q.includes("слом")||q.includes("разб")||q.includes("трещ")||q.includes("удар")||q.includes("глюк")||q.includes("повреж")){m("b");say("Ой-ой! Мой дисплей треснул! Кажется, я получил повреждение!");}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
+  else if(q.includes("полом")||q.includes("слом")||q.includes("разб")||q.includes("трещ")||q.includes("удар")){m("b");say("Ой! Мой дисплей треснул!");}
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Критическая ошибка!");}
   else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
   else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");say("Абсолют Солвер запущен!");}
   else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");say("Система остановлена.");}
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")||q.includes("почин")||q.includes("ремонт")){m("n");say("Ура! Дисплей восстановлен, я снова в норме!");}
-  else if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||w.includes("ку"))say("Привет! Я серийный дрон-демонтажник Эн! Очень рад тебя видеть!");
-  else if(q.includes("как дела")||q.includes("ты как"))say("У меня всё супер! Правда, нужно следить за охлаждением, чтобы не перегреться!");
-  else if(q.includes("кто ты")||q.includes("зовут")||q.includes("о себе"))say("Я серийный дрон-демонтажник Эн! Раньше я был дворецким в особняке Эллиотов, а потом нас отправили на Коппер-9.");
-  else if(q.includes("пита")||q.includes("ешь")||q.includes("еда")||q.includes("пьешь")||q.includes("пьёшь")||q.includes("масло")||q.includes("голод"))say("Я питаюсь тёплым машинным маслом рабочих дронов! Без него я могу перегреться. А ещё я обожаю печеньки!");
-  else if(q.includes("умеешь")||q.includes("способн")||q.includes("оружи")||q.includes("пушк")||q.includes("арсенал")||q.includes("сража")||q.includes("можешь"))say("В мои руки встроены острые лезвия, пулемёты, ракетницы, лазеры и бензопилы! А ещё у меня есть огромные металлические крылья и хвост с нанитовой кислотой!");
-  else if(q.includes("хвост")||q.includes("кислот")||q.includes("нанит"))say("На конце моего хвоста шприц с жёлтой нанитовой кислотой! Она разъедает всё, но моя слюна может её нейтрализовать!");
-  else if(q.includes("узи"))say("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном, но вместе мы отличная команда!");
-  else if(w.includes("ви")||w.includes("v"))say("Ви из моего отряда! Она очень сильная и любит всё крушить, но в глубине души она заботится о нас.");
-  else if(q.includes("джей"))say("Джей — наш командир отряда. Она вечно называет меня бесполезным и обожает брендовые ручки!");
-  else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний об особняке у меня до сих пор сбоит память.");
-  else if(q.includes("тесса"))say("Тесса спасла нас со свалки в особняке и дала нам одежду и волосы. Она была очень доброй!");
-  else if(q.includes("коппер")||q.includes("планет")||q.includes("где ты")||q.includes("где мы"))say("Мы на ледяной планете Коппер-9! Люди случайно взорвали её ядро, и теперь здесь вечная зима.");
-  else if(q.includes("прошл")||q.includes("особняк")||q.includes("дворецк"))say("Раньше я был простым дроном-рабочим и служил дворецким в особняке Эллиотов, пока Син не переделала нас.");
-  else if(q.includes("хобби")||q.includes("рису")||q.includes("любишь делать"))say("Я очень люблю рисовать мангу и комиксы! Правда, получается немного кривовато, но с душой!");
-  else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов! У меня в памяти даже есть отдельная папка с фактами про этих милых пёсиков!");
-  else if(q.includes("время")||q.includes("сколько времени")||q.includes("час"))say("Сейчас ровно "+new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
-  else if(q.includes("молодец")||q.includes("крут")||q.includes("класс")||q.includes("спасибо"))say("Ой, спасибо огромное! Я правда очень стараюсь быть полезным!");
-  else{
-    var ans=[
-      "Ого, интересная тема! Мои процессоры дрона считают, что это звучит очень круто!",
-      "Хм, в особняке Эллиотов нас такому не учили, но я всегда рад поболтать с тобой об этом!",
-      "Знаешь, даже Узи бы задумалась над этим вопросом! Расскажи, что ты сам об этом думаешь?",
-      "Мои нейросети обработали твой запрос! Главное — не перегреваться и держать хвост пистолетом!",
-  
+  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")||q.includes("почин")){m("n");say("Ура! Я снова в норме!");}
+  else if(q.includes("привет")||q.includes("хай"))say("Привет! Я серийный дрон Эн! Рад тебя видеть!");
+  else if(q.includes("как дела"))say("Всё супер! Слежу за охлаждением, чтобы не перегреться!");
+  else if(q.includes("кто ты")||q.includes("зовут"))say("Я дрон-демонтажник Эн! Раньше был дворецким в особняке Эллиотов.");
+  else if(q.includes("пита")||q.includes("ешь")||q.includes("масло"))say("Я питаюсь тёплым машинным маслом рабочих дронов! А ещё обожаю печеньки!");
+  else if(q.includes("оружи")||q.includes("пушк")||q.includes("умеешь"))say("В мои руки встроены лезвия, пулемёты, ракетницы и лазеры! Ещё у меня есть крылья и хвост с кислотой!");
+  else if(q.includes("узи"))say("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном!");
+  else if(w.includes("ви"))say("Ви из моего отряда! Она очень сильная и любит всё крушить.");
+  else if(q.includes("джей"))say("Джей — наш командир. Она вечно называет меня бесполезным!");
+  else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От мыслей о ней сбоит память.");
+  else if(q.includes("тесса"))say("Тесса спасла нас со свалки в особняке. Она была очень доброй!");
+  else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов! У меня целая папка фактов про них!");
+  else say("Ого, интересный вопрос! Мои процессоры дрона считают, что это звучит круто!");
+}
+</script></body></html>
