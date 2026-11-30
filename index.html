@@ -11,7 +11,7 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;di
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px;box-shadow:0 0 25px #ffea00}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;cursor:pointer;z-index:99}
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold}
 #sub{margin-top:15px;max-width:85%;text-align:center;font-size:16px;min-height:40px;color:#ffea00}
 </style></head><body>
 <div class="v">
@@ -32,34 +32,32 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
   <div class="sm" id="sm">SLEEP MODE</div>
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
-<button id="btn">🎤 Говорить</button>
+<button id="btn" onclick="talk()">🎤 Говорить</button>
 <div id="sub">Система N готова!</div>
 
 <script>
-const audio = new Audio();
-const btn = document.getElementById("btn");
-const sub = document.getElementById("sub");
+var audio = new Audio();
 
 function m(t){
-  document.getElementById("e1").style.display=(t=="n"||t=="v")?"block":"none";
-  document.getElementById("e2").style.display=t=="n"?"block":"none";
-  document.getElementById("sv").style.display=t=="v"?"block":"none";
-  document.getElementById("mx").style.display=t=="x"?"block":"none";
-  document.getElementById("er").style.display=t=="e"?"block":"none";
-  document.getElementById("sm").style.display=t=="s"?"block":"none";
-  document.getElementById("st").style.display=t=="t"?"block":"none";
+  e1.style.display=(t=="n"||t=="v")?"block":"none";
+  e2.style.display=t=="n"?"block":"none";
+  sv.style.display=t=="v"?"block":"none";
+  mx.style.display=t=="x"?"block":"none";
+  er.style.display=t=="e"?"block":"none";
+  sm.style.display=t=="s"?"block":"none";
+  st.style.display=t=="t"?"block":"none";
 }
 
 function speak(text){
   sub.innerText = "N: " + text;
   audio.pause();
-  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
   
   audio.src = "https://streamelements.com" + encodeURIComponent(text);
   audio.playbackRate = 1.12;
   audio.play().catch(function(){
-    if(window.speechSynthesis){
-      let u = new SpeechSynthesisUtterance(text);
+    if('speechSynthesis' in window){
+      var u = new SpeechSynthesisUtterance(text);
       u.lang = "ru-RU";
       u.pitch = 0.65;
       u.rate = 1.1;
@@ -80,15 +78,15 @@ function askAI(q){
   if(q.includes("собак")||q.includes("ретривер")) return speak("Обожаю золотистых ретриверов! У меня целая папка с фактами про этих милых пёсиков!");
   if(q.includes("время")||q.includes("час")) return speak("Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
 
-  let clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi, "").trim();
+  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi, "").trim();
   if(clean.length > 1){
-    let s = document.createElement("script");
-    let cb = "w_" + Math.floor(Math.random()*99999);
+    var s = document.createElement("script");
+    var cb = "w_" + Math.floor(Math.random()*99999);
     window[cb] = function(d){
       delete window[cb];
       s.remove();
-      if(d && d && d && d.length > 10){
-        speak(d.split(".").slice(0, 2).join(".") + ".");
+      if(d && d[2] && d[2][0] && d[2][0].length > 10){
+        speak(d[2][0].split(".").slice(0, 2).join(".") + ".");
       } else {
         speak("Мои сенсоры пока не нашли точного ответа про " + clean + ", спроси что-нибудь ещё!");
       }
@@ -100,22 +98,21 @@ function askAI(q){
   }
 }
 
-btn.addEventListener("click", function(){
-  let R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ sub.innerText = "Микрофон не поддерживается в этом браузере"; return; }
-  let r = new R();
-  r.lang = "ru-RU";
-  r.onstart = function(){ btn.style.background="#ff2a2a"; btn.style.color="#fff"; btn.innerText="🔴 Слушаю..."; };
-  r.onend = function(){ btn.style.background="#111"; btn.style.color="#ffea00"; btn.innerText="🎤 Говорить"; };
-  r.onerror = function(e){ sub.innerText = "Ошибка микрофона: " + e.error; };
-  r.onresult = function(e){
-    let q = e.results.transcript.toLowerCase();
-    btn.innerText = "Услышал: " + q;
-    setTimeout(function(){ btn.innerText = "🎤 Говорить"; }, 2000);
+function talk(){
+  var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){btn.innerText="Не поддерживается";return;}
+  var r=new R();r.lang="ru-RU";
+  r.onstart=()=>{btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю..."};
+  r.onend=()=>{btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить"};
+  r.onerror=e=>{btn.innerText="Ошибка: "+e.error};
+  r.onresult=e=>{
+    var q=e.results.item(0).item(0).transcript.toLowerCase();
+    btn.innerText="Услышал: "+q;
+    setTimeout(()=>btn.innerText="🎤 Говорить",2000);
     cmd(q);
   };
   r.start();
-});
+}
 
 function cmd(q){
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");speak("Боевой режим активирован!");}
