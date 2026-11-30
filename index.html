@@ -22,7 +22,7 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-    <line x1="50,24" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
     <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
@@ -108,7 +108,7 @@ function cmd(q){
   else if(q.includes("как дела"))say("Всё супер! Правда, нужно следить за температурой без машинного масла.");
   else if(q.includes("кто ты")||q.includes("зовут"))say("Я дрон-демонтажник Эн! Я добрый и люблю заводить друзей!");
   else if(q.includes("узи"))say("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном.");
-  else if(/(^|\s)(ви|v)(\s|$|[.,!?])/i.test(q)||q.includes("про ви")||q.includes("о ви"))say("Ви из моего отряда! Она очень сильная, но бывает пугающей.");
+  else if(q=="ви"||q.includes("про ви")||q.includes("о ви")||q.includes("такая ви")||q.includes("дрон ви"))say("Ви из моего отряда! Она очень сильная, но бывает пугающей.");
   else if(q.includes("джей"))say("Джей — наш командир. Она вечно называет меня бесполезным!");
   else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний о ней у меня сбоит память.");
   else if(q.includes("тесса"))say("Тесса спасла нас на свалке в особняке и дала нам одежду. Она была очень доброй!");
@@ -119,7 +119,7 @@ function cmd(q){
     var cb="w"+Math.floor(Math.random()*9999);
     window[cb]=function(d){
       delete window[cb];s.remove();
-      if(d && d[2] && d[2][0]) say(d[2][0].split(".")[0]+".");
+      if(d && d && d) say(d.split(".")+".");
       else say("В моей памяти пока нет точного ответа про "+c+", спроси что-нибудь другое!");
     };
     s.src="https://wikipedia.org"+encodeURIComponent(c)+"&limit=1&format=json&callback="+cb;
