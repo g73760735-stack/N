@@ -22,7 +22,7 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
     <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
     <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="73" y1="64" x2="87,72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
     <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
@@ -33,9 +33,15 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
-<div id="sub">Система N (ИИ + голос) готова!</div>
+<div id="sub">Система N готова! Нажми и говори!</div>
 
 <script>
+// Подгружаем голоса заранее
+if('speechSynthesis' in window){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
   e2.style.display=t=="n"?"block":"none";
@@ -46,36 +52,83 @@ function m(t){
   st.style.display=t=="t"?"block":"none";
 }
 
+// Настройка мальчикового голоса N
 function speak(text){
   sub.innerText = "N: " + text;
   if('speechSynthesis' in window){
     window.speechSynthesis.cancel();
     let u = new SpeechSynthesisUtterance(text);
     u.lang = "ru-RU";
+    
+    let voices = window.speechSynthesis.getVoices();
+    let ruVoices = voices.filter(v => v.lang.includes("ru"));
+    
+    // Ищем мужской голос среди русских голосов
+    let boyVoice = ruVoices.find(v => 
+      v.name.toLowerCase().includes("dmitry") || 
+      v.name.toLowerCase().includes("pavel") || 
+      v.name.toLowerCase().includes("maxim") || 
+      v.name.toLowerCase().includes("yuri") || 
+      v.name.toLowerCase().includes("male") ||
+      v.name.toLowerCase().includes("муж")
+    );
+    
+    if(boyVoice){
+      u.voice = boyVoice;
+      u.pitch = 1.25; // Делаем голос моложе и бодрее (мальчиковый тембр N)
+      u.rate = 1.1;
+    } else if(ruVoices.length > 1) {
+      u.voice = ruVoices[1]; // Часто второй голос в системе — мужской
+      u.pitch = 1.25;
+      u.rate = 1.1;
+    } else {
+      // Если в телефоне только один стандартный голос, делаем его ниже и энергичнее
+      u.pitch = 0.85;
+      u.rate = 1.12;
+    }
+    
     window.speechSynthesis.speak(u);
   }
 }
 
+// Запасной умный модуль N
 function localBrain(q){
-  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")) return "Привет! Я серийный дрон N. Очень рад тебя видеть!";
-  if(q.includes("как дела")||q.includes("ты как")) return "У меня всё просто отлично! Системы охлаждения в норме, готов к работе!";
-  if(q.includes("кто ты")||q.includes("как тебя зовут")) return "Я дрон-демонтажник N. Но я добрый и люблю заводить друзей!";
-  if(q.includes("узи")||q.includes("ви")||q.includes("джей")) return "О, мои друзья! Узи крутая, хоть иногда и пугает меня.";
-  if(q.includes("время")||q.includes("час")) return "Сейчас " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  if(q.includes("молодец")||q.includes("крут")||q.includes("класс")) return "Ой, спасибо! Я очень стараюсь быть полезным!";
-  return "Хм, интересный вопрос! Мои нейросети обрабатывают: " + q + ". Я всегда рад поболтать с тобой!";
+  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")) return "Привет! Я серийный дрон N! Очень рад тебя видеть!";
+  if(q.includes("как дела")||q.includes("ты как")) return "У меня всё просто супер! Системы охлаждения в норме, готов к приключениям!";
+  if(q.includes("кто ты")||q.includes("как тебя зовут")) return "Я дрон-демонтажник N! Вообще-то я добрый и очень люблю печеньки и друзей!";
+  if(q.includes("узи")||q.includes("ви")||q.includes("джей")) return "О, мои друзья! Узи крутая, хоть иногда и пугает меня своим рельсотроном.";
+  if(q.includes("время")||q.includes("час")) return "Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  if(q.includes("молодец")||q.includes("крут")||q.includes("класс")) return "Ой, спасибо большое! Я правда очень стараюсь быть полезным!";
+  return "Ого, отличный вопрос про " + q + "! Мои процессоры это обдумали — звучит очень круто!";
 }
 
+// Искусственный интеллект с обходом блокировок браузера
 async function askAI(q){
   sub.innerText = "N думает...";
+  let systemPrompt = "Ты — добрый, вежливый и бодрый парень-робот N из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), по-дружески, на русском языке и без смайликов. Вопрос: " + q;
+  let targetUrl = "https://pollinations.ai" + encodeURIComponent(systemPrompt) + "?seed=" + Math.floor(Math.random()*1000);
+  
   try {
-    let prompt = encodeURIComponent("Ты добрый робот N из Дронов-убийц. Ответь коротко на русском (1 предложение): " + q);
-    let res = await fetch("https://pollinations.ai" + prompt);
-    if(!res.ok) throw new Error("Net");
-    let reply = await res.text();
-    speak(reply);
+    // Пробуем через безопасный прокси-шлюз, чтобы мобильное приложение не блокировало запрос
+    let res = await fetch("https://allorigins.win" + encodeURIComponent(targetUrl));
+    if(!res.ok) throw new Error("Proxy error");
+    let data = await res.json();
+    if(data && data.contents){
+      speak(data.contents.trim());
+      return;
+    }
+    throw new Error("Empty");
   } catch(e) {
-    speak(localBrain(q));
+    // Вторая попытка напрямую
+    try {
+      let res2 = await fetch(targetUrl);
+      if(!res2.ok) throw new Error("Direct error");
+      let text2 = await res2.text();
+      speak(text2.trim());
+    } catch(e2) {
+      // Если интернет-запросы совсем запрещены приложением — отвечает встроенный мозг N
+      speak(localBrain(q));
+    }
   }
 }
 
@@ -97,11 +150,12 @@ function talk(){
 
 function cmd(q){
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");speak("Боевой режим активирован!");}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");speak("Внимание! Критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");speak("Перехожу в спящий режим.");}
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");speak("Внимание! Обнаружена критическая ошибка!");}
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");speak("Перехожу в спящий режим. Спокойной ночи!");}
   else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");speak("Абсолют Солвер запущен!");}
   else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");speak("Система остановлена.");}
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){m("n");speak("Я снова в норме!");}
+  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){m("n");speak("Привет! Я снова в норме!");}
   else {askAI(q);}
 }
 </script></body></html>
+  
