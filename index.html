@@ -33,14 +33,10 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
-<div id="sub">Система N готова! Нажми и говори!</div>
+<div id="sub">Система N (Версия 7.0 - Мальчиковый голос)</div>
 
 <script>
-// Подгружаем голоса заранее
-if('speechSynthesis' in window){
-  window.speechSynthesis.getVoices();
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
+let currentAudio = null;
 
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
@@ -52,83 +48,67 @@ function m(t){
   st.style.display=t=="t"?"block":"none";
 }
 
-// Настройка мальчикового голоса N
+// Настоящий мужской/мальчиковый голос через аудио-поток
 function speak(text){
   sub.innerText = "N: " + text;
-  if('speechSynthesis' in window){
-    window.speechSynthesis.cancel();
-    let u = new SpeechSynthesisUtterance(text);
-    u.lang = "ru-RU";
-    
-    let voices = window.speechSynthesis.getVoices();
-    let ruVoices = voices.filter(v => v.lang.includes("ru"));
-    
-    // Ищем мужской голос среди русских голосов
-    let boyVoice = ruVoices.find(v => 
-      v.name.toLowerCase().includes("dmitry") || 
-      v.name.toLowerCase().includes("pavel") || 
-      v.name.toLowerCase().includes("maxim") || 
-      v.name.toLowerCase().includes("yuri") || 
-      v.name.toLowerCase().includes("male") ||
-      v.name.toLowerCase().includes("муж")
-    );
-    
-    if(boyVoice){
-      u.voice = boyVoice;
-      u.pitch = 1.25; // Делаем голос моложе и бодрее (мальчиковый тембр N)
-      u.rate = 1.1;
-    } else if(ruVoices.length > 1) {
-      u.voice = ruVoices[1]; // Часто второй голос в системе — мужской
-      u.pitch = 1.25;
-      u.rate = 1.1;
-    } else {
-      // Если в телефоне только один стандартный голос, делаем его ниже и энергичнее
-      u.pitch = 0.85;
-      u.rate = 1.12;
-    }
-    
-    window.speechSynthesis.speak(u);
-  }
-}
+  if(currentAudio){ currentAudio.pause(); currentAudio = null; }
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-// Запасной умный модуль N
-function localBrain(q){
-  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")) return "Привет! Я серийный дрон N! Очень рад тебя видеть!";
-  if(q.includes("как дела")||q.includes("ты как")) return "У меня всё просто супер! Системы охлаждения в норме, готов к приключениям!";
-  if(q.includes("кто ты")||q.includes("как тебя зовут")) return "Я дрон-демонтажник N! Вообще-то я добрый и очень люблю печеньки и друзей!";
-  if(q.includes("узи")||q.includes("ви")||q.includes("джей")) return "О, мои друзья! Узи крутая, хоть иногда и пугает меня своим рельсотроном.";
-  if(q.includes("время")||q.includes("час")) return "Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  if(q.includes("молодец")||q.includes("крут")||q.includes("класс")) return "Ой, спасибо большое! Я правда очень стараюсь быть полезным!";
-  return "Ого, отличный вопрос про " + q + "! Мои процессоры это обдумали — звучит очень круто!";
-}
-
-// Искусственный интеллект с обходом блокировок браузера
-async function askAI(q){
-  sub.innerText = "N думает...";
-  let systemPrompt = "Ты — добрый, вежливый и бодрый парень-робот N из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), по-дружески, на русском языке и без смайликов. Вопрос: " + q;
-  let targetUrl = "https://pollinations.ai" + encodeURIComponent(systemPrompt) + "?seed=" + Math.floor(Math.random()*1000);
+  // Используем мужской голос из открытого TTS (speaker=ermil или zahar — молодые мужские голоса)
+  let audioUrl = "https://yandex.net" + encodeURIComponent(text) + "&lang=ru_RU&speaker=ermil&emotion=good&format=mp3";
+  let audio = new Audio(audioUrl);
+  currentAudio = audio;
   
-  try {
-    // Пробуем через безопасный прокси-шлюз, чтобы мобильное приложение не блокировало запрос
-    let res = await fetch("https://allorigins.win" + encodeURIComponent(targetUrl));
-    if(!res.ok) throw new Error("Proxy error");
-    let data = await res.json();
-    if(data && data.contents){
-      speak(data.contents.trim());
-      return;
+  audio.play().catch(() => {
+    // Запасной вариант через стандартный синтезатор с пониженным тоном
+    if('speechSynthesis' in window){
+      let u = new SpeechSynthesisUtterance(text);
+      u.lang = "ru-RU";
+      u.pitch = 0.75; // Делаем голос ниже (мальчиковый)
+      u.rate = 1.1;
+      window.speechSynthesis.speak(u);
     }
-    throw new Error("Empty");
-  } catch(e) {
-    // Вторая попытка напрямую
-    try {
-      let res2 = await fetch(targetUrl);
-      if(!res2.ok) throw new Error("Direct error");
-      let text2 = await res2.text();
-      speak(text2.trim());
-    } catch(e2) {
-      // Если интернет-запросы совсем запрещены приложением — отвечает встроенный мозг N
-      speak(localBrain(q));
-    }
+  });
+}
+
+// Умный мозг N + поиск фактов в реальном времени
+function askAI(q){
+  sub.innerText = "N думает...";
+  
+  // 1. Быстрые живые диалоги в характере N
+  if(q.includes("привет")||q.includes("хай")||q.includes("здравств")||q.includes("ку")) return speak("Привет! Я серийный дрон N! Очень рад с тобой поболтать!");
+  if(q.includes("как дела")||q.includes("ты как")||q.includes("что нового")) return speak("У меня всё просто отлично! Системы охлаждения в норме, настроение супер!");
+  if(q.includes("кто ты")||q.includes("как тебя зовут")||q.includes("ты кто")) return speak("Я дрон-демонтажник N! Вообще-то я добрый, люблю рисовать и заводить друзей!");
+  if(q.includes("узи")) return speak("Узи просто крутая! Правда, её рельсотрон меня немного пугает.");
+  if(q.includes("ви")||q.includes("джей")) return speak("Ви и Джей из моего отряда! Иногда они строгие, но я всё равно стараюсь быть хорошим напарником.");
+  if(q.includes("время")||q.includes("сколько времени")||q.includes("час")) return speak("Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}));
+  if(q.includes("дата")||q.includes("какое число")||q.includes("день")) return speak("Сегодня " + new Date().toLocaleDateString("ru-RU"));
+  if(q.includes("молодец")||q.includes("крут")||q.includes("класс")||q.includes("супер")) return speak("Ой, спасибо огромное! Я правда очень стараюсь!");
+  if(q.includes("анекдот")||q.includes("шутк")||q.includes("рассмеши")) return speak("Знаешь, почему роботы не боятся грозы? Потому что у нас железные нервы! Ха-ха!");
+  if(q.includes("умеешь")||q.includes("можешь")) return speak("Я умею включать боевой режим икс, запускать Абсолют Солвер, уходить в сон и отвечать на твои вопросы!");
+
+  // 2. Поиск реальных знаний через JSONP (не блокируется ни одним приложением!)
+  let cleanQuery = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi, "").trim();
+  if(cleanQuery.length > 2){
+    let script = document.createElement("script");
+    let cbName = "wikiCb_" + Math.floor(Math.random()*100000);
+    window[cbName] = function(data){
+      delete window[cbName];
+      script.remove();
+      if(data && data && data){
+        let answer = data.split(".").slice(0, 2).join(".") + ".";
+        speak("Вот что я нашёл в базе данных! " + answer);
+      } else {
+        speak("Хм, интересный вопрос! Мои нейросети это обдумали — звучит круто, но в моей базе пока мало данных об этом!");
+      }
+    };
+    script.src = "https://wikipedia.org" + encodeURIComponent(cleanQuery) + "&limit=1&format=json&callback=" + cbName;
+    script.onerror = function(){
+      speak("Мои процессоры обработали твой запрос: " + q + ". Звучит очень интересно!");
+    };
+    document.body.appendChild(script);
+  } else {
+    speak("Ого, интересная мысль! Расскажи мне об этом подробнее!");
   }
 }
 
@@ -158,4 +138,3 @@ function cmd(q){
   else {askAI(q);}
 }
 </script></body></html>
-  
