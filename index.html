@@ -36,9 +36,6 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
 <div id="sub">Система N готова. Нажми кнопку и говори!</div>
 
 <script>
-// ВСТАВЬТЕ СЮДА ВАШ БЕСПЛАТНЫЙ КЛЮЧ ОТ GOOGLE AI STUDIO (://google.com)
-const API_KEY = "ВАШ_API_КЛЮЧ";
-
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
   e2.style.display=t=="n"?"block":"none";
@@ -49,41 +46,43 @@ function m(t){
   st.style.display=t=="t"?"block":"none";
 }
 
-// Функция голоса (озвучивает текст вслух)
 function speak(text){
   sub.innerText = "N: " + text;
   if('speechSynthesis' in window){
     window.speechSynthesis.cancel();
     let u = new SpeechSynthesisUtterance(text);
     u.lang = "ru-RU";
-    u.pitch = 1.1; // Чуть выше тон, как у дружелюбного дрона
+    u.pitch = 1.1;
     u.rate = 1.05;
     window.speechSynthesis.speak(u);
   }
 }
 
-// Обращение к искусственному интеллекту
+// Бесплатный искусственный интеллект (работает сразу без ключей!)
 async function askAI(prompt){
-  if(!API_KEY || API_KEY === "ВАШ_API_КЛЮЧ"){
-    speak("Ой! Я не знаю эту команду, а мой модуль ИИ пока не подключен. Вставь ключ в код!");
-    return;
-  }
   sub.innerText = "N думает...";
   try {
-    let res = await fetch(`https://googleapis.com{API_KEY}`, {
+    let res = await fetch("https://pollinations.ai", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        contents: [{
-          parts: [{text: "Ты — серийный дрон-демонтажник N из мультсериала Дроны-убийцы (Murder Drones). Ты очень дружелюбный, немного наивный, вежливый, но крутой робот. Отвечай коротко (1-2 предложения), на русском языке и без звездочек или смайликов, чтобы твой текст красиво звучал через синтезатор речи. Пользователь сказал тебе: " + prompt}]
-        }]
+        messages: [
+          {
+            role: "system",
+            content: "Ты — серийный дрон-демонтажник N из мультсериала Дроны-убийцы. Ты очень дружелюбный, вежливый, немного наивный, но крутой робот. Отвечай коротко (1-2 предложения), на русском языке, без смайликов и звездочек, чтобы твой ответ красиво звучал голосом."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        model: "openai"
       })
     });
-    let data = await res.json();
-    let reply = data.candidates[0].content.parts[0].text;
+    let reply = await res.text();
     speak(reply);
   } catch(err) {
-    speak("Ой, у меня сбой связи с сервером искусственного интеллекта!");
+    speak("Ой, у меня пропала связь с сервером искусственного интеллекта!");
   }
 }
 
@@ -104,7 +103,6 @@ function talk(){
 }
 
 function cmd(q){
-  // 1. Сначала проверяем ВСЕ ваши старые команды
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){
     m("x");
     speak("Боевой режим активирован!");
@@ -129,7 +127,6 @@ function cmd(q){
     m("n");
     speak("Привет! Я снова в норме и готов помочь!");
   }
-  // 2. Если команда не найдена — включаем искусственный интеллект!
   else {
     askAI(q);
   }
