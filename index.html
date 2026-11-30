@@ -170,49 +170,52 @@ function say(t, emo){
 
 function askBrain(q, isAuto){
   if(!isAuto) m("confused");
-  fetch("https://groq.com", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + KEY
-    },
-    body: JSON.stringify({
-      model: "llama-3.3-70b-versatile",
-      messages: [
-        {
-          role: "system",
-          content: "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно."
-        },
-        {
-          role: "user",
-          content: q
+  var xhr = new XMLHttpRequest();
+  xhr.open("POST", "https://groq.com", true);
+  xhr.setRequestHeader("Content-Type", "application/json");
+  xhr.setRequestHeader("Authorization", "Bearer " + KEY);
+  xhr.onreadystatechange = function(){
+    if(xhr.readyState === 4){
+      if(xhr.status === 200){
+        try {
+          var d = JSON.parse(xhr.responseText);
+          var first = d.choices.shift();
+          var ans = first.message.content;
+          var emo = "n";
+          if(ans.indexOf("[HAPPY]")>-1) emo = "happy";
+          else if(ans.indexOf("[SCARED]")>-1) emo = "scared";
+          else if(ans.indexOf("[CONFUSED]")>-1) emo = "confused";
+          else if(ans.indexOf("[DOG]")>-1) emo = "dog";
+          ans = ans.replace(/\[.*?\]/g, "").trim();
+          say(ans, emo);
+        } catch(err) {
+          say("Ой, у меня сбой обработки ответа!", "scared");
         }
-      ]
-    })
-  })
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    var ans = d.choices.at(0).message.content;
-    var emo = "n";
-    if(ans.indexOf("[HAPPY]")>-1) emo = "happy";
-    else if(ans.indexOf("[SCARED]")>-1) emo = "scared";
-    else if(ans.indexOf("[CONFUSED]")>-1) emo = "confused";
-    else if(ans.indexOf("[DOG]")>-1) emo = "dog";
-    ans = ans.replace(/\[.*?\]/g, "").trim();
-    say(ans, emo);
-  })
-  .catch(function(e){
-    say("Ой, у меня сбой связи с нейросетью! Проверь интернет или ключ.", "scared");
+      } else {
+        say("Ой, у меня сбой связи с нейросетью! Код ошибки: " + xhr.status, "scared");
+      }
+    }
+  };
+  xhr.onerror = function(){
+    say("Ой, нет связи с сервером искусственного интеллекта!", "scared");
+  };
+  var payload = JSON.stringify({
+    model: "llama-3.3-70b-versatile",
+    messages: [
+      {
+        role: "system",
+        content: "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно."
+      },
+      {
+        role: "user",
+        content: q
+      }
+    ]
   });
+  xhr.send(payload);
 }
 
 function talk(){
   resetIdle();
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){btn.innerText="Не поддерживается";return;}
-  var r=new R();r.lang="ru-RU";
-  r.onstart=function(){isBusy=true;btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю...";};
-  r.onend=function(){isBusy=false;btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить";};
-  r.onerror=function(e){isBusy=false;btn.innerText="Ошибка: "+e.error;};
-  r.onresult=function(e){
   
