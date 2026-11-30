@@ -35,7 +35,6 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 <div id="sub">Система N готова!</div>
 <script>
-var a=new Audio();
 function m(t){
   e1.style.display=(t=="n"||t=="v")?"block":"none";
   e2.style.display=t=="n"?"block":"none";
@@ -45,17 +44,29 @@ function m(t){
   sm.style.display=t=="s"?"block":"none";
   st.style.display=t=="t"?"block":"none";
 }
+
 function say(t){
   sub.innerText="N: "+t;
-  a.pause();
-  a.src="https://streamelements.com"+encodeURIComponent(t);
-  a.playbackRate=1.12;
-  a.play().catch(function(){
-    var u=new SpeechSynthesisUtterance(t);
-    u.lang="ru-RU";u.pitch=0.65;u.rate=1.1;
-    speechSynthesis.speak(u);
-  });
+  try{
+    var a=new Audio("https://streamelements.com"+encodeURIComponent(t));
+    a.playbackRate=1.12;
+    a.play().catch(function(){ fallbackSay(t); });
+  }catch(e){
+    fallbackSay(t);
+  }
 }
+
+function fallbackSay(t){
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);
+    u.lang="ru-RU";
+    u.pitch=0.65;
+    u.rate=1.1;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
 function talk(){
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){btn.innerText="Не поддерживается";return;}
@@ -71,6 +82,7 @@ function talk(){
   };
   r.start();
 }
+
 function cmd(q){
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){m("x");say("Боевой режим активирован!");}
   else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
@@ -92,7 +104,7 @@ function cmd(q){
     var cb="w"+Math.floor(Math.random()*9999);
     window[cb]=function(d){
       delete window[cb];s.remove();
-      if(d[2]&&d[2][0])say(d[2][0].split(".")[0]+".");
+      if(d&&d)say(d.split(".")+".");
       else say("В моей памяти пока нет точного ответа про "+c+", спроси что-нибудь другое!");
     };
     s.src="https://wikipedia.org"+encodeURIComponent(c)+"&limit=1&format=json&callback="+cb;
