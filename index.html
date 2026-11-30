@@ -1,68 +1,74 @@
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.v{height:70%;display:flex;align-items:center;justify-content:center;gap:12vw}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
-@keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
-.x,.er,.sm,.sv,.st{display:none;font-weight:bold}
-.x{font-size:30vw;text-shadow:0 0 40px #ffea00}
-.er,.st{color:#ff2a2a;font-size:8vw;text-align:center;text-shadow:0 0 25px #ff2a2a}
-.st{border:4px solid #ff2a2a;padding:15px 25px;box-shadow:0 0 25px #ff2a2a}
-.sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px;box-shadow:0 0 25px #ffea00}
-.sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
-@keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;border-radius:14px;font-size:20px;font-weight:bold}
-</style></head><body>
-<div class="v">
-  <div class="e" id="e1"></div>
-  <div class="e" id="e2"></div>
-  <svg class="sv" id="sv" viewBox="0 0 100 100">
-    <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
-    <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
-  </svg>
-  <div class="x" id="mx">X</div>
-  <div class="er" id="er">⚠ ERROR</div>
-  <div class="sm" id="sm">SLEEP MODE</div>
-  <div class="st" id="st">⛔ SYSTEM STOPPED</div>
-</div>
-<button id="btn" onclick="talk()">🎤 Говорить</button>
-<script>
-function m(t){
-  e1.style.display=(t=="n"||t=="v")?"block":"none";
-  e2.style.display=t=="n"?"block":"none";
-  sv.style.display=t=="v"?"block":"none";
-  mx.style.display=t=="x"?"block":"none";
-  er.style.display=t=="e"?"block":"none";
-  sm.style.display=t=="s"?"block":"none";
-  st.style.display=t=="t"?"block":"none";
-}
-function talk(){
-  let R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){btn.innerText="Не поддерживается";return;}
-  let r=new R();r.lang="ru-RU";
-  r.onstart=()=>{btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю..."};
-  r.onend=()=>{btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить"};
-  r.onerror=e=>{btn.innerText="Ошибка: "+e.error};
-  r.onresult=e=>{
-    let q=e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText="Услышал: "+q;
-    setTimeout(()=>btn.innerText="🎤 Говорить",2000);
-    cmd(q);
-  };
-  r.start();
-}
-function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс"))m("x");
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб"))m("e");
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон"))m("s");
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг"))m("v");
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл"))m("t");
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл"))m("n");
-}
-</script></body></html>
+import os
+from openai import OpenAI
+
+# 1. Подключаемся напрямую к бесплатному ИИ внутри GitHub (GitHub Models)
+client = OpenAI(
+    base_url="https://azure.com",
+    api_key=os.environ.get("GITHUB_TOKEN"),
+)
+
+# 2. База жестких команд вашего ИИ N
+def check_commands(text):
+    text = text.lower().strip()
+    
+    if text in ["привет", "здравствуй", "ку", "хай"]:
+        return "Привет! Я искусственный интеллект N. Чем я могу тебе помочь?"
+    elif text == "статус":
+        return "Все системы N работают стабильно. Связь с GitHub установлена."
+    elif text == "кто тебя создал":
+        return "Меня создал ты, а мой разум работает на серверах GitHub."
+    
+    # Если введенный текст не является командой, возвращаем None
+    return None
+
+# 3. Функция обращения к нейросети GitHub
+def ask_github_ai(prompt):
+    try:
+        response = client.chat.completions.create(
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Ты — продвинутый искусственный интеллект по имени N. Отвечай четко, умно, дружелюбно и по делу."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            model="gpt-4o-mini",
+            temperature=0.7,
+        )
+        return response.choices[0].message.content
+    except Exception as e:
+        return f"Ошибка связи с мозгом GitHub AI: {e}"
+
+# 4. Запуск программы
+def start_n():
+    print("=========================================")
+    print("   ИИ N ЗАПУЩЕН (База: GitHub Models)    ")
+    print("   Напишите 'выход', чтобы остановить    ")
+    print("=========================================\n")
+
+    while True:
+        user_input = input("Вы: ")
+        
+        if not user_input.strip():
+            continue
+            
+        if user_input.lower().strip() == "выход":
+            print("N: Отключаю системы. До встречи!")
+            break
+
+        # Сначала ищем среди ваших команд
+        command_reply = check_commands(user_input)
+        
+        if command_reply:
+            print(f"N: {command_reply}\n")
+        else:
+            # Если команды нет в списке — включаем полноценный ИИ
+            ai_reply = ask_github_ai(user_input)
+            print(f"N: {ai_reply}\n")
+
+if __name__ == "__main__":
+    start_n()
+    
