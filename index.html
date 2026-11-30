@@ -82,7 +82,12 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 </div>
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 <script>
-var KEY = localStorage.getItem("n_groq_key") || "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";
+var KEY = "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";
+try {
+  var saved = localStorage.getItem("n_groq_key");
+  if(saved) KEY = saved;
+} catch(e){}
+
 var idleTimer = null;
 var isBusy = false;
 
@@ -90,7 +95,7 @@ function setKey(){
   var k = prompt("Вставь свой API ключ от Groq:", KEY);
   if(k && k.trim().length > 10){
     KEY = k.trim();
-    localStorage.setItem("n_groq_key", KEY);
+    try { localStorage.setItem("n_groq_key", KEY); } catch(e){}
     say("Ура! Ключ сохранён! Теперь я могу думать сам!", "happy");
   }
 }
@@ -163,30 +168,30 @@ function say(t, emo){
   }
 }
 
-async function askBrain(q, isAuto){
+function askBrain(q, isAuto){
   if(!isAuto) m("confused");
-  try{
-    var r = await fetch("https://groq.com", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + KEY
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages: [
-          {
-            role: "system",
-            content: "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно."
-          },
-          {
-            role: "user",
-            content: q
-          }
-        ]
-      })
-    });
-    var d = await r.json();
+  fetch("https://groq.com", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + KEY
+    },
+    body: JSON.stringify({
+      model: "llama-3.3-70b-versatile",
+      messages: [
+        {
+          role: "system",
+          content: "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно."
+        },
+        {
+          role: "user",
+          content: q
+        }
+      ]
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
     var ans = d.choices.at(0).message.content;
     var emo = "n";
     if(ans.indexOf("[HAPPY]")>-1) emo = "happy";
@@ -195,9 +200,10 @@ async function askBrain(q, isAuto){
     else if(ans.indexOf("[DOG]")>-1) emo = "dog";
     ans = ans.replace(/\[.*?\]/g, "").trim();
     say(ans, emo);
-  }catch(e){
+  })
+  .catch(function(e){
     say("Ой, у меня сбой связи с нейросетью! Проверь интернет или ключ.", "scared");
-  }
+  });
 }
 
 function talk(){
@@ -209,6 +215,4 @@ function talk(){
   r.onend=function(){isBusy=false;btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить";};
   r.onerror=function(e){isBusy=false;btn.innerText="Ошибка: "+e.error;};
   r.onresult=function(e){
-    var q=e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText="Услышал: "+q;
   
