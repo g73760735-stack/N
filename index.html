@@ -48,20 +48,13 @@ function m(t){
 function say(t){
   sub.innerText="N: "+t;
   try{
-    var a=new Audio("https://streamelements.com"+encodeURIComponent(t));
-    a.playbackRate=1.12;
-    a.play().catch(function(){ fallbackSay(t); });
-  }catch(e){
-    fallbackSay(t);
-  }
-}
-
-function fallbackSay(t){
-  try{
     window.speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(t);
     u.lang="ru-RU";
-    u.pitch=0.65;
+    var voices=window.speechSynthesis.getVoices().filter(v=>v.lang.includes("ru"));
+    var male=voices.find(v=>/dmitry|pavel|maxim|yuri|male|муж/i.test(v.name));
+    if(male){ u.voice=male; u.pitch=1.1; }
+    else { u.pitch=0.6; }
     u.rate=1.1;
     window.speechSynthesis.speak(u);
   }catch(e){}
@@ -97,6 +90,7 @@ function cmd(q){
   else if(q.includes("ви"))say("Ви из моего отряда! Она очень сильная, но бывает пугающей.");
   else if(q.includes("джей"))say("Джей — наш командир. Она вечно называет меня бесполезным!");
   else if(q.includes("син"))say("Син... носительница Абсолют Солвера. От воспоминаний о ней у меня сбоит память.");
+  else if(q.includes("тесса"))say("Тесса спасла нас на свалке в особняке и дала нам одежду. Она была очень доброй!");
   else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов! У меня целая папка с фактами про этих милых пёсиков!");
   else{
     var c=q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему/gi,"").trim();
@@ -104,7 +98,7 @@ function cmd(q){
     var cb="w"+Math.floor(Math.random()*9999);
     window[cb]=function(d){
       delete window[cb];s.remove();
-      if(d&&d)say(d.split(".")+".");
+      if(d && d && d) say(d.split(".")+".");
       else say("В моей памяти пока нет точного ответа про "+c+", спроси что-нибудь другое!");
     };
     s.src="https://wikipedia.org"+encodeURIComponent(c)+"&limit=1&format=json&callback="+cb;
