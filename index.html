@@ -2,7 +2,6 @@
 <html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.4s}
 body.hot{background:#220000}
-/* Скан-линии дисплея дрона */
 body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.18) 0px,rgba(0,0,0,0.18) 2px,transparent 2px,transparent 4px);pointer-events:none;z-index:50}
 
 .v{height:65%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
@@ -15,27 +14,20 @@ body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradie
 .eyes.talk .e{animation:talkb 0.45s infinite alternate}
 @keyframes talkb{0%{transform:scaleY(1)}100%{transform:scaleY(0.88)}}
 
-/* Счастливые глаза (^ ^) */
 .eyes.happy .e{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;filter:drop-shadow(0 -5px 15px #ffea00);animation:none}
-
-/* Испуг */
 .eyes.scared{animation:sh 0.12s infinite}
 .eyes.scared .e{transform:scale(0.6,0.7);animation:none}
 @keyframes sh{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,3px)}}
 
-/* Непонимание */
 .eyes.confused{animation:none;transform:rotate(-6deg)}
 .eyes.confused #e1{transform:scale(1.18);animation:none}
 .eyes.confused #e2{transform:scale(0.65,0.55);animation:none}
 
-/* Перегрев */
 .eyes.overheat .e{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
 
-/* Помехи перед крестиком */
 .glitch{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85;animation:glanim 0.08s infinite;z-index:20}
 @keyframes glanim{0%{transform:translate(-8px,3px) skewX(12deg)}50%{transform:translate(8px,-3px) skewX(-12deg)}100%{transform:translate(0,0)}}
 
-/* Окно с золотистым ретривером */
 .dog-box{display:none;flex-direction:column;align-items:center;border:4px solid #ffea00;padding:10px;background:#0a0a00;box-shadow:0 0 35px #ffea00;border-radius:12px;max-width:75vw;animation:pop 0.3s ease-out}
 .dog-box img{width:55vw;max-width:260px;height:auto;border-radius:8px;border:2px solid #ffea00}
 .dog-box span{margin-top:8px;font-size:14px;font-weight:bold;letter-spacing:1px}
@@ -87,6 +79,8 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 32px;
 <script>
 // ВСТАВЬ СЮДА СВОЙ БЕСПЛАТНЫЙ КЛЮЧ ИЗ GOOGLE AI STUDIO (://google.com)
 var KEY = "ВСТАВЬ_КЛЮЧ_СЮДА";
+var idleTimer = null;
+var isBusy = false;
 
 function m(t){
   eyes.className = "eyes";
@@ -112,7 +106,6 @@ function m(t){
   st.style.display = t=="t"?"block":"none";
 }
 
-// Включение боевого крестика через помехи
 function triggerX(){
   gl.style.display = "block";
   setTimeout(function(){
@@ -121,7 +114,34 @@ function triggerX(){
   }, 450);
 }
 
+// Таймер: Эн сам подаёт голос каждые 28 секунд, если ты молчишь
+function resetIdle(){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(function(){
+    if(!isBusy && eyes.style.display !== "none"){
+      sayRandomThought();
+    }
+    resetIdle();
+  }, 28000);
+}
+
+async function sayRandomThought(){
+  if(KEY && KEY !== "ВСТАВЬ_КЛЮЧ_СЮДА"){
+    askBrain("Скажи сам от себя короткую случайную фразу хозяину (1 предложение): либо пожалуйся на жару, либо вспомни Узи, либо поделись мыслью про ретриверов, либо просто дружелюбно поболтай.", true);
+  } else {
+    var phrases = [
+      {t: "Эй, ты там не заскучал? Я тут сижу, проверяю свои датчики!", e: "happy"},
+      {t: "Знаешь, мне кажется, я начинаю немного перегреваться... нет ли поблизости машинного масла?", e: "scared"},
+      {t: "Ой, я только что вспомнил один крутой факт про золотистых ретриверов! Хочешь расскажу?", e: "dog"},
+      {t: "Интересно, чем сейчас занимается Узи... надеюсь, она ничего не взорвала!", e: "confused"}
+    ];
+    var p = phrases[Math.floor(Math.random() * phrases.length)];
+    say(p.t, p.e);
+  }
+}
+
 function say(t, emo){
+  isBusy = true;
   if(emo) m(emo);
   eyes.classList.add("talk");
   try{
@@ -133,21 +153,27 @@ function say(t, emo){
     if(male){u.voice=male;u.pitch=1.1;}else{u.pitch=0.65;}
     u.rate = 1.1;
     u.onend = function(){
+      isBusy = false;
       eyes.classList.remove("talk");
       if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog") setTimeout(function(){m("n");},1500);
+      resetIdle();
     };
     window.speechSynthesis.speak(u);
-  }catch(e){eyes.classList.remove("talk");}
+  }catch(e){
+    isBusy = false;
+    eyes.classList.remove("talk");
+    resetIdle();
+  }
 }
 
-async function askBrain(q){
-  m("confused");
+async function askBrain(q, isAuto){
+  if(!isAuto) m("confused");
   if(!KEY || KEY=="ВСТАВЬ_КЛЮЧ_СЮДА"){
     say("Вставь свой ключ от ИИ в строчку KEY, чтобы я мог думать сам!", "scared");
     return;
   }
   try{
-    var prompt = "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно. Вопрос: " + q;
+    var prompt = "Ты — серийный дрон-демонтажник Эн (N) из мультсериала Дроны-убийцы. Отвечай коротко (1-2 предложения), живо, по-дружески, на русском языке, без смайликов. В самом начале ответа ОБЯЗАТЕЛЬНО напиши один тег эмоции: [HAPPY] если радостно, [SCARED] если страшно или упоминают Джей или Син, [CONFUSED] если вопрос странный или непонятный, [DOG] если речь про собак или ретриверов, [NORMAL] если обычно. Запрос: " + q;
     var r = await fetch("https://googleapis.com" + KEY, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -168,25 +194,9 @@ async function askBrain(q){
 }
 
 function talk(){
+  resetIdle();
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){btn.innerText="Не поддерживается";return;}
   var r=new R();r.lang="ru-RU";
-  r.onstart=function(){btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю...";};
-  r.onend=function(){btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить";};
-  r.onerror=function(e){btn.innerText="Ошибка: "+e.error;};
-  r.onresult=function(e){
-    var q=e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText="Услышал: "+q;
-    setTimeout(function(){btn.innerText="🎤 Говорить";},2000);
-    cmd(q);
-  };
-  r.start();
-}
-
-function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){triggerX();}
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Внимание! Критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");say("Абсолют Солвер запущен!");}
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");say("Система остановлена.");}
+  r.onstart=function(){isBusy=true;btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю...";};
   
