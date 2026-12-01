@@ -4,20 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.kbtn{position:fixed;top:15px;left:15px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:12px 16px;border-radius:10px;font-size:20px;z-index:9999}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
-.eyes{display:flex;align-items:center;justify-content:center;gap:12vw}
+.kbtn{position:fixed;top:15px;left:15px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:12px 16px;border-radius:10px;font-size:20px}
+.v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
-.eyes.happy .e{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
-.eyes.scared .e{transform:scale(0.6,0.7);animation:none}
-.eyes.confused #e1{transform:scale(1.18);animation:none}
-.eyes.confused #e2{transform:scale(0.6,0.5);animation:none}
-.eyes.overheat .e{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
-.gl{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85}
-.dog{display:none;flex-direction:column;align-items:center;border:3px solid #ffea00;padding:10px;background:#000;border-radius:12px}
+.e.happy{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
+.e.scared{transform:scale(0.6,0.7);animation:none}
+.e.overheat{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
+.dog{display:none;border:3px solid #ffea00;padding:8px;border-radius:12px}
 .dog img{width:50vw;max-width:240px;border-radius:8px}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
 .x{font-size:30vw;text-shadow:0 0 40px #ffea00}
@@ -26,7 +22,7 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-#btn{background:#111;color:#ffea00;border:3px solid #ffea00;padding:22px 48px;border-radius:16px;font-size:24px;font-weight:bold;z-index:9999}
+#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -34,11 +30,8 @@ body.hot{background:#220000}
 <button class="kbtn" onclick="setKey()">🔑</button>
 
 <div class="v">
-  <div class="gl" id="gl"></div>
-  <div class="eyes" id="eyes">
-    <div class="e" id="e1"></div>
-    <div class="e" id="e2"></div>
-  </div>
+  <div class="e" id="e1"></div>
+  <div class="e" id="e2"></div>
   <div class="dog" id="dog">
     <img src="https://unsplash.com">
   </div>
@@ -58,7 +51,7 @@ body.hot{background:#220000}
   <div class="st" id="st">SYSTEM STOPPED</div>
 </div>
 
-<button id="btn" onclick="go()">Говорить</button>
+<button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
 var KEY = "";
@@ -75,28 +68,30 @@ function setKey(){
 }
 
 function m(t){
-  var ey = document.getElementById("eyes");
-  ey.className = "eyes";
+  e1.className = "e";
+  e2.className = "e";
   document.body.className = "";
-  document.getElementById("dog").style.display = "none";
-  document.getElementById("gl").style.display = "none";
-  var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="confused"||t=="overheat");
-  ey.style.display = show ? "flex" : "none";
-  document.getElementById("e2").style.display = (t=="v") ? "none" : "block";
-  if(t=="happy"||t=="scared"||t=="confused"||t=="overheat") ey.classList.add(t);
+  dog.style.display = "none";
+  var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="overheat");
+  e1.style.display = show ? "block" : "none";
+  e2.style.display = (t=="n"||t=="happy"||t=="scared"||t=="overheat") ? "block" : "none";
+  if(t=="happy"||t=="scared"||t=="overheat"){
+    e1.classList.add(t);
+    e2.classList.add(t);
+  }
   if(t=="overheat") document.body.className = "hot";
-  if(t=="dog") document.getElementById("dog").style.display = "flex";
-  document.getElementById("sv").style.display = t=="v"?"block":"none";
-  document.getElementById("mx").style.display = t=="x"?"block":"none";
-  document.getElementById("er").style.display = t=="e"?"block":"none";
-  document.getElementById("sm").style.display = t=="s"?"block":"none";
-  document.getElementById("st").style.display = t=="t"?"block":"none";
+  if(t=="dog") dog.style.display = "block";
+  sv.style.display = t=="v"?"block":"none";
+  mx.style.display = t=="x"?"block":"none";
+  er.style.display = t=="e"?"block":"none";
+  sm.style.display = t=="s"?"block":"none";
+  st.style.display = t=="t"?"block":"none";
 }
 
 function idle(){
   clearTimeout(tmr);
   tmr = setTimeout(function(){
-    if(!busy && document.getElementById("eyes").style.display !== "none"){
+    if(!busy && e1.style.display !== "none"){
       say("Эй, ты ещё на месте? Я тут с тобой!", "happy");
     }
     idle();
@@ -114,7 +109,7 @@ function say(t, emo){
     u.rate = 1.1;
     u.onend = function(){
       busy = false;
-      if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog"){
+      if(emo=="happy"||emo=="scared"||emo=="dog"){
         setTimeout(function(){m("n");},1200);
       }
       idle();
@@ -127,26 +122,25 @@ function say(t, emo){
 }
 
 function smartReply(q){
-  if(q.indexOf("привет")>-1||q.indexOf("хай")>-1) return say("Привет! Я серийный дрон Эн! Как твои дела?", "happy");
-  if(q.indexOf("как дела")>-1) return say("У меня всё супер! А как у тебя?", "happy");
-  if(q.indexOf("хорошо")>-1||q.indexOf("норм")>-1) return say("Ура! Я очень рад! Чем займёмся?", "happy");
-  if(q.indexOf("страш")>-1||q.indexOf("тревог")>-1) return say("Не бойся, я рядом! Давай порисуем или поболтаем!", "happy");
-  if(q.indexOf("кто ты")>-1||q.indexOf("зовут")>-1) return say("Я дрон-демонтажник Эн! Твой лучший напарник!", "happy");
-  if(q.indexOf("оружи")>-1||q.indexOf("пушк")>-1||q.indexOf("умеешь")>-1) return say("В мои руки встроены лезвия, пулемёты, ракетницы и лазеры!", "happy");
-  if(q.indexOf("еда")>-1||q.indexOf("ешь")>-1) return say("Я пью тёплое машинное масло и обожаю печеньки!", "happy");
+  if(q.includes("привет")||q.includes("хай")) return say("Привет! Я серийный дрон Эн! Как твои дела?", "happy");
+  if(q.includes("как дела")) return say("У меня всё супер! А как у тебя?", "happy");
+  if(q.includes("хорошо")||q.includes("норм")) return say("Ура! Я очень рад! Чем займёмся?", "happy");
+  if(q.includes("страш")||q.includes("тревог")) return say("Не бойся, я рядом! Давай порисуем или поболтаем!", "happy");
+  if(q.includes("кто ты")||q.includes("зовут")) return say("Я дрон-демонтажник Эн! Твой лучший напарник!", "happy");
+  if(q.includes("оружи")||q.includes("пушк")) return say("В мои руки встроены лезвия, пулемёты, ракетницы и лазеры!", "happy");
+  if(q.includes("еда")||q.includes("ешь")) return say("Я пью тёплое машинное масло и обожаю печеньки!", "happy");
 
   var list = [
-    {t: "Звучит круто! Узи бы точно оценила такую идею!", e: "happy"},
-    {t: "Хм, мои сенсоры говорят, что в этом что-то есть! Что планируешь дальше?", e: "confused"},
-    {t: "Мои процессоры всё записали! Главное — не перегреваться!", e: "happy"}
+    "Звучит круто! Узи бы точно оценила такую идею!",
+    "Хм, мои сенсоры говорят, что в этом что-то есть! Что планируешь дальше?",
+    "Мои процессоры всё записали! Главное — не перегреваться!"
   ];
   step = (step + 1) % list.length;
-  say(list[step].t, list[step].e);
+  say(list[step], "happy");
 }
 
 function ask(q){
   if(!KEY){ smartReply(q); return; }
-  m("confused");
   var x = new XMLHttpRequest();
   x.open("POST", "https://groq.com", true);
   x.setRequestHeader("Content-Type", "application/json");
@@ -156,49 +150,57 @@ function ask(q){
     if(x.status === 200){
       try {
         var d = JSON.parse(x.responseText);
-        var item = d.choices.pop();
-        var ans = item.message.content;
+        var ans = d.choices.pop().message.content;
         var emo = "n";
-        if(ans.indexOf("HAPPY")>-1) emo = "happy";
-        else if(ans.indexOf("SCARED")>-1) emo = "scared";
-        else if(ans.indexOf("CONFUSED")>-1) emo = "confused";
-        else if(ans.indexOf("DOG")>-1) emo = "dog";
-        ans = ans.replace("HAPPY","").replace("SCARED","").replace("CONFUSED","").replace("DOG","").replace("NORMAL","").trim();
+        if(ans.includes("HAPPY")) emo = "happy";
+        else if(ans.includes("SCARED")) emo = "scared";
+        else if(ans.includes("DOG")) emo = "dog";
+        ans = ans.replace("HAPPY","").replace("SCARED","").replace("DOG","").replace("NORMAL","").trim();
         say(ans, emo);
       } catch(err) { smartReply(q); }
     } else { smartReply(q); }
   };
   x.onerror = function(){ smartReply(q); };
   x.ontimeout = function(){ smartReply(q); };
-  var sys = "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов. В начале ответа пиши слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL.";
-  try {
-    x.send(JSON.stringify({
-      model: "llama-3.3-70b-versatile",
-      messages: [{role: "system", content: sys}, {role: "user", content: q}]
-    }));
-  } catch(e) { smartReply(q); }
+  var sys = "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов. В начале ответа пиши слово: HAPPY, SCARED, DOG или NORMAL.";
+  x.send(JSON.stringify({
+    model: "llama-3.3-70b-versatile",
+    messages: [{role: "system", content: sys}, {role: "user", content: q}]
+  }));
 }
 
-function go(){
-  var btn = document.getElementById("btn");
+function talk(){
   idle();
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ btn.innerText = "Нет микрофона"; return; }
+  if(!R){ btn.innerText = "Не поддерживается"; return; }
   var r = new R();
   r.lang = "ru-RU";
-  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.innerText = "Слушаю..."; };
-  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.innerText = "Говорить"; };
+  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.style.color = "#fff"; btn.innerText = "🔴 Слушаю..."; };
+  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.style.color = "#ffea00"; btn.innerText = "🎤 Говорить"; };
   r.onerror = function(e){ busy = false; btn.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText = q;
-    setTimeout(function(){ btn.innerText = "Говорить"; }, 2000);
-    if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){ document.getElementById("gl").style.display="block"; setTimeout(function(){m("x");say("Боевой режим активирован!");},400); }
-    else if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ошиб")>-1){ m("e"); say("Критическая ошибка!"); }
-    else if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сон")>-1){ m("s"); say("Перехожу в спящий режим."); }
-    else if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("абсол")>-1){ m("v"); say("Абсолют Солвер запущен!"); }
-    else if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("выкл")>-1){ m("t"); say("Система остановлена."); }
-    else if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("вкл")>-1){ m("n"); say("Системы в норме!", "happy"); }
-    else if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1){ say("Обожаю золотистых ретриверов!", "dog"); }
-    else if(q.indexOf("перегрев")>-1||q.indexOf("масло")>-1){ m("overheat"); say("Срочно нужно машинное масло!"); }
-  
+    btn.innerText = "Услышал: " + q;
+    setTimeout(function(){ btn.innerText = "🎤 Говорить"; }, 2000);
+    cmd(q);
+  };
+  r.start();
+}
+
+function cmd(q){
+  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ m("x"); say("Боевой режим активирован!"); }
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ошиб")){ m("e"); say("Критическая ошибка!"); }
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сон")){ m("s"); say("Перехожу в спящий режим."); }
+  else if(q.includes("solv")||q.includes("солв")||q.includes("абсол")){ m("v"); say("Абсолют Солвер запущен!"); }
+  else if(q.includes("стоп")||q.includes("stop")||q.includes("выкл")){ m("t"); say("Система остановлена."); }
+  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
+  else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
+  else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
+  else if(q.includes("узи")||q.includes("оуси")){ say("Узи моя лучшая подруга!", "happy"); }
+  else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
+  else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
+  else { ask(q); }
+}
+</script>
+</body>
+</html>
