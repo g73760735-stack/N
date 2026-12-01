@@ -46,9 +46,8 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
-var KEY = localStorage.getItem("n_key") || "";
-var sysPrompt = "Ты — умный искусственный интеллект в личности серийного дрона-демонтажника Эн (N) из мультсериала Дроны-убийцы. Отвечай грамотно, полезно и по делу на любые вопросы (учеба, наука, игры, советы, жизнь), сохраняя добрый и дружелюбный стиль Эна. О себе знай канон: ты питаешься теплым машинным маслом рабочих дронов (чтобы не перегреваться), любишь печеньки, обожаешь золотистых ретриверов, рисуешь мангу, дружишь с Узи и побаиваешься Джей и Син. Отвечай на русском языке, кратко (2-3 предложения), без смайликов и звездочек.";
-var chatHistory = [{role: "system", content: sysPrompt}];
+var KEY = "";
+var sysPrompt = "Ты — умный ИИ в личности дрона-демонтажника Эн (N) из мультсериала Дроны-убийцы. Отвечай грамотно, полезно и по делу на любые вопросы, но сохраняй добрый и дружелюбный характер Эна. О себе знай: питаешься теплым машинным маслом, любишь печеньки и золотистых ретриверов, дружишь с Узи, побаиваешься Джей и Син. Отвечай на русском языке, кратко (2 предложения), без смайликов и звездочек.";
 
 function m(t){
   e1.className = "e";
@@ -67,11 +66,10 @@ function m(t){
 }
 
 function setKey(){
-  var k = prompt("Вставь ключ:", KEY);
+  var k = prompt("Вставь ключ:");
   if(k){ 
     KEY = k.trim(); 
-    localStorage.setItem("n_key", KEY);
-    speak("Ключ сохранён! Теперь я готов к работе!", "happy"); 
+    speak("Ключ принят! Спрашивай что угодно!", "happy"); 
   }
 }
 
@@ -91,14 +89,17 @@ function speak(text, emo){
 }
 
 function talk(){
+  var b = document.getElementById("btn");
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ alert("Микрофон не поддерживается в этом браузере"); return; }
+  if(!R){ alert("Микрофон не поддерживается"); return; }
   var r = new R();
   r.lang = "ru-RU";
-  r.onstart = function(){ document.getElementById("btn").innerText = "🔴 Слушаю..."; };
-  r.onend = function(){ document.getElementById("btn").innerText = "🎤 Говорить"; };
+  r.onstart = function(){ b.innerText = "🔴 Слушаю..."; };
+  r.onend = function(){ b.innerText = "🎤 Говорить"; };
+  r.onerror = function(e){ b.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var text = e.results.item(0).item(0).transcript;
+    b.innerText = "Услышал: " + text;
     cmd(text);
   };
   r.start();
@@ -106,21 +107,17 @@ function talk(){
 
 function cmd(raw){
   var q = raw.toLowerCase();
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ m("x"); speak("Боевой режим активирован!"); }
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){ m("e"); speak("Внимание! Критическая ошибка!"); }
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){ m("s"); speak("Перехожу в спящий режим."); }
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){ m("v"); speak("Абсолют Солвер запущен!"); }
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){ m("t"); speak("Система остановлена."); }
-  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("просн")||q.includes("вкл")){ m("n"); speak("Я снова в норме!", "happy"); }
+  if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){ m("x"); speak("Боевой режим активирован!"); }
+  else if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ерор")>-1||q.indexOf("ошиб")>-1){ m("e"); speak("Внимание! Критическая ошибка!"); }
+  else if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сп")>-1||q.indexOf("сон")>-1){ m("s"); speak("Перехожу в спящий режим."); }
+  else if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("салв")>-1||q.indexOf("сольв")>-1||q.indexOf("золв")>-1||q.indexOf("абсол")>-1||q.indexOf("треуг")>-1){ m("v"); speak("Абсолют Солвер запущен!"); }
+  else if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("останов")>-1||q.indexOf("выкл")>-1){ m("t"); speak("Система остановлена."); }
+  else if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1){ m("n"); speak("Я снова в норме!", "happy"); }
   else { askAI(raw); }
 }
 
 function askAI(q){
-  if(!KEY){ speak("Сначала нажми на кнопку с ключом наверху!", "scared"); return; }
-  chatHistory.push({role: "user", content: q});
-  if(chatHistory.length > 7){
-    chatHistory.splice(1, 2);
-  }
+  if(!KEY){ speak("Сначала вставь ключ в кнопку наверху!", "scared"); return; }
   var xhr = new XMLHttpRequest();
   xhr.open("POST", "https://groq.com", true);
   xhr.setRequestHeader("Content-Type", "application/json");
@@ -130,17 +127,17 @@ function askAI(q){
       var data = JSON.parse(xhr.responseText);
       var msg = data.choices.shift().message.content;
       msg = msg.replace(/\*/g, "");
-      chatHistory.push({role: "assistant", content: msg});
       var emo = "happy";
-      if(q.toLowerCase().includes("син")||q.toLowerCase().includes("джей")||q.toLowerCase().includes("страш")) emo = "scared";
+      if(q.toLowerCase().indexOf("син")>-1||q.toLowerCase().indexOf("джей")>-1||q.toLowerCase().indexOf("страш")>-1) emo = "scared";
       speak(msg, emo);
     } else {
       speak("Ошибка сервера: " + xhr.status, "scared");
     }
   };
+  xhr.onerror = function(){ speak("Нет связи с сервером", "scared"); };
   xhr.send(JSON.stringify({
     model: "llama-3.3-70b-versatile",
-    messages: chatHistory
+    messages: [{role: "system", content: sysPrompt}, {role: "user", content: q}]
   }));
 }
 </script>
