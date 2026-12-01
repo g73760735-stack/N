@@ -6,7 +6,8 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
+@keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
 button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px}
 </style>
 </head>
@@ -23,13 +24,15 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 
 <script>
 var KEY = localStorage.getItem("n_key") || "";
+var sysPrompt = "Ты — умный искусственный интеллект в личности серийного дрона-демонтажника Эн (N) из мультсериала Дроны-убийцы. Отвечай грамотно, полезно и по делу на любые вопросы (учеба, наука, игры, советы, жизнь), но сохраняй добрый, дружелюбный и немного наивный стиль Эна. О себе знай канон: ты питаешься теплым машинным маслом рабочих дронов (чтобы не перегреваться), любишь печеньки, обожаешь золотистых ретриверов, рисуешь мангу, дружишь с Узи и побаиваешься Джей и Син. Отвечай на русском языке, кратко (2-3 предложения), без смайликов и без звездочек.";
+var chatHistory = [{role: "system", content: sysPrompt}];
 
 function setKey(){
   var k = prompt("Вставь ключ:", KEY);
   if(k){ 
     KEY = k.trim(); 
     localStorage.setItem("n_key", KEY);
-    speak("Ключ сохранён навсегда!"); 
+    speak("Ключ сохранён! Мои нейросети обновлены, спрашивай что угодно!"); 
   }
 }
 
@@ -37,7 +40,8 @@ function speak(text){
   window.speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(text);
   u.lang = "ru-RU";
-  u.pitch = 0.7;
+  u.pitch = 0.75;
+  u.rate = 1.08;
   window.speechSynthesis.speak(u);
 }
 
@@ -57,6 +61,10 @@ function talk(){
 
 function askAI(q){
   if(!KEY){ speak("Сначала нажми на кнопку с ключом наверху!"); return; }
+  chatHistory.push({role: "user", content: q});
+  if(chatHistory.length > 7){
+    chatHistory = [chatHistory.shift(), chatHistory.pop()];
+  }
   var xhr = new XMLHttpRequest();
   xhr.open("POST", "https://groq.com", true);
   xhr.setRequestHeader("Content-Type", "application/json");
@@ -65,6 +73,8 @@ function askAI(q){
     if(xhr.status === 200){
       var data = JSON.parse(xhr.responseText);
       var msg = data.choices.shift().message.content;
+      msg = msg.replace(/\*/g, "");
+      chatHistory.push({role: "assistant", content: msg});
       speak(msg);
     } else {
       speak("Ошибка сервера: " + xhr.status);
@@ -72,10 +82,7 @@ function askAI(q){
   };
   xhr.send(JSON.stringify({
     model: "llama-3.3-70b-versatile",
-    messages: [
-      {role: "system", content: "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов."},
-      {role: "user", content: q}
-    ]
+    messages: chatHistory
   }));
 }
 </script>
