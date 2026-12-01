@@ -22,7 +22,7 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 </head>
 <body>
 
-<button onclick="setKey()">🔑 Вставить ключ</button>
+<button onclick="setKey()">🔑 Вставить ключ ИИ</button>
 
 <div class="v">
   <div class="e" id="e1"></div>
@@ -47,7 +47,8 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 
 <script>
 var KEY = "";
-var sysPrompt = "Ты — очень умный искусственный интеллект, который общается в дружелюбном, добром и вежливом стиле дрона Эна из мультсериала Дроны-убийцы. Отвечай на любые вопросы точно, умно и по существу (помогай с учебой, объясняй сложные темы простыми словами, поддерживай беседу). СТРОГОЕ ПРАВИЛО: НИКОГДА не упоминай печеньки, машинное масло, ретриверов и Узи, если пользователь сам прямо о них не спросит! Отвечай на русском языке, кратко (2-3 предложения), без смайликов и звездочек.";
+var sysPrompt = "Ты — сверхмощный универсальный искусственный интеллект уровня Gemini, который общается в дружелюбном, добром и вежливом стиле дрона Эна. Ты знаешь абсолютно всё: математику, физику, историю, программирование, игры, школьную программу и советы в жизни. Отвечай точно, понятно и развернуто по сути вопроса (2-4 предложения на русском языке, без смайликов, звездочек и решеток). НИКОГДА не упоминай печеньки, машинное масло, ретриверов и Узи, если пользователь сам прямо о них не спросит.";
+var historyLog = [{role: "system", content: sysPrompt}];
 
 function m(t){
   e1.className = "e";
@@ -66,10 +67,10 @@ function m(t){
 }
 
 function setKey(){
-  var k = prompt("Вставь новый ключ Groq:");
-  if(k){ 
+  var k = prompt("Вставь свежий ключ Groq (gsk_...):");
+  if(k && k.length > 10){ 
     KEY = k.trim(); 
-    speak("Ключ принят! Мои нейросети готовы, спрашивай что угодно!", "happy"); 
+    speak("Ключ принят! Мой интеллект полностью разблокирован, спрашивай о чём угодно!", "happy"); 
   }
 }
 
@@ -78,7 +79,7 @@ function speak(text, emo){
   window.speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(text);
   u.lang = "ru-RU";
-  u.pitch = 0.75;
+  u.pitch = 0.78;
   u.rate = 1.08;
   u.onend = function(){
     if(emo=="happy"||emo=="scared"){
@@ -116,26 +117,54 @@ function cmd(raw){
 }
 
 function askAI(q){
-  if(!KEY){ speak("Сначала вставь ключ в кнопку наверху!", "scared"); return; }
+  if(!KEY){ backupWiki(q); return; }
+  historyLog.push({role: "user", content: q});
+  if(historyLog.length > 7){ historyLog.splice(1, 2); }
+  
   var xhr = new XMLHttpRequest();
   xhr.open("POST", "https://groq.com", true);
   xhr.setRequestHeader("Content-Type", "application/json");
   xhr.setRequestHeader("Authorization", "Bearer " + KEY);
+  xhr.timeout = 6000;
   xhr.onload = function(){
     if(xhr.status === 200){
-      var data = JSON.parse(xhr.responseText);
-      var msg = data.choices.shift().message.content;
-      msg = msg.replace(/\*/g, "");
-      speak(msg, "happy");
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var msg = data.choices.shift().message.content;
+        msg = msg.replace(/[\*\#]/g, "");
+        historyLog.push({role: "assistant", content: msg});
+        speak(msg, "happy");
+      } catch(err) { backupWiki(q); }
     } else {
-      speak("Ошибка сервера: " + xhr.status, "scared");
+      backupWiki(q);
     }
   };
-  xhr.onerror = function(){ speak("Нет связи с сервером", "scared"); };
+  xhr.onerror = function(){ backupWiki(q); };
+  xhr.ontimeout = function(){ backupWiki(q); };
   xhr.send(JSON.stringify({
     model: "llama-3.3-70b-versatile",
-    messages: [{role: "system", content: sysPrompt}, {role: "user", content: q}]
+    messages: historyLog
   }));
+}
+
+function backupWiki(q){
+  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему|зачем|как|объясни/gi, "").trim();
+  if(!clean) clean = q;
+  var cb = "w" + Math.floor(Math.random() * 99999);
+  var s = document.createElement("script");
+  window[cb] = function(d){
+    delete window[cb];
+    s.remove();
+    var arr = Array.isArray(d) ? d.pop() : null;
+    var text = (Array.isArray(arr) && arr.length > 0) ? arr.shift() : "";
+    if(text){
+      speak(text.split(".").slice(0, 2).join(".") + ".", "happy");
+    } else {
+      speak("Чтобы ответить на этот вопрос развернуто как нейросеть, вставь свежий ключ в кнопку наверху!", "scared");
+    }
+  };
+  s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
+  document.body.appendChild(s);
 }
 </script>
 </body>
