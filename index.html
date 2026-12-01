@@ -6,7 +6,7 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.kbtn{position:fixed;top:12px;left:12px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:10px 14px;border-radius:10px;font-size:18px;z-index:99}
+.kbtn{position:fixed;top:15px;left:15px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:12px 16px;border-radius:10px;font-size:20px;z-index:99}
 .v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
 .eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:lk 6s infinite}
 @keyframes lk{0%,45%,100%{transform:translate(0,0)}55%,65%{transform:translate(-12px,-5px)}75%,85%{transform:translate(12px,4px)}}
@@ -27,7 +27,7 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold}
+#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:20px 40px;border-radius:14px;font-size:22px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -70,7 +70,7 @@ function setKey(){
   var k = prompt("Вставь свой API ключ:", KEY);
   if(k && k.length > 10){
     KEY = k.trim();
-    say("Ключ сохранён! Попробуем выйти в сеть!", "happy");
+    say("Ключ сохранён! Отлично!", "happy");
   }
 }
 
@@ -96,7 +96,7 @@ function idle(){
   clearTimeout(tmr);
   tmr = setTimeout(function(){
     if(!busy && eyes.style.display !== "none"){
-      say("Эй, ты еще на месте? Я тут жду твоих команд!", "confused");
+      say("Эй, ты еще на месте? Я жду твоих команд!", "confused");
     }
     idle();
   }, 25000);
@@ -125,7 +125,6 @@ function say(t, emo){
   }
 }
 
-// Запасной умный мозг Эна (работает ВСЕГДА, даже если приложение блокирует интернет!)
 function localThink(q){
   if(q.includes("привет")||q.includes("хай")||q.includes("здравств")) return say("Привет! Я серийный дрон Эн! Как твои дела?", "happy");
   if(q.includes("как дела")||q.includes("ты как")) return say("У меня всё супер! Правда, слежу за температурой, чтобы не перегреться. А как у тебя?", "happy");
@@ -136,7 +135,6 @@ function localThink(q){
   if(q.includes("время")||q.includes("час")) return say("Сейчас ровно " + new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) + ". Самое время для приключений!", "n");
   if(q.includes("да")||q.includes("конечно")||q.includes("давай")) return say("Ура! Отличная идея! Я всегда за!", "happy");
   if(q.includes("нет")||q.includes("не хочу")) return say("Ой, ладно-ладно, без проблем! Тогда просто поболтаем!", "confused");
-  if(q.includes("почему")||q.includes("зачем")||q.includes("как ")) return say("Хм, сложный вопрос! Даже Узи бы задумалась над этим. А ты сам как думаешь?", "confused");
   
   var pool = [
     {t: "Ого, интересная мысль! Расскажи об этом подробнее, я внимательно слушаю!", e: "happy"},
@@ -206,4 +204,6 @@ function talk(){
 function cmd(q){
   if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ gl.style.display="block"; setTimeout(function(){m("x");say("Боевой режим активирован!");},400); }
   else if(q.includes("error")||q.includes("эррор")||q.includes("ошиб")){ m("e"); say("Критическая ошибка!"); }
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сон")){ m("s"); say("Перехожу в спящий режим."); }
+  else if(q.includes("solv")||q.includes("солв")||q.includes("абсол")){ m("v"); say("Абсолют Солвер запущен!"); }
   
