@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hack{background:#160024;color:#d500ff}
 #cam{display:none;position:fixed;top:10px;right:10px;width:28vw;max-width:130px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:50}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
+.v{height:70%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .e.scared{transform:scale(0.6)}
@@ -20,10 +20,10 @@ body.hack{background:#160024;color:#d500ff}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
 @keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
-#btn{position:relative;z-index:9999;background:#111;color:#ffea00;border:3px solid #ffea00;padding:20px 42px;border-radius:14px;font-size:22px;font-weight:bold}
+#stbar{position:fixed;bottom:14px;font-size:14px;opacity:0.6;letter-spacing:1px;pointer-events:none}
 </style>
 </head>
-<body>
+<body onclick="boot()">
 
 <video id="cam" autoplay playsinline muted></video>
 
@@ -56,15 +56,52 @@ body.hack{background:#160024;color:#d500ff}
   <div class="t" id="sm">SLEEP MODE</div>
 </div>
 
-<button id="btn" onclick="talk()">Говорить</button>
+<div id="stbar">Коснись экрана 1 раз для запуска</div>
 
 <script>
-var strm = null, look = null, react = null, cnt = 0;
+var strm = null, look = null, react = null, cnt = 0, started = false, rec = null, speaking = false;
 
 function setCol(c){
   p1.setAttribute("stroke",c); p2.setAttribute("stroke",c);
   l1.setAttribute("stroke",c); l2.setAttribute("stroke",c); l3.setAttribute("stroke",c);
   a1.setAttribute("fill",c); a2.setAttribute("fill",c); a3.setAttribute("fill",c);
+}
+
+function boot(){
+  if(started) return;
+  started = true;
+  say("Системы запущены! Скажи Эн и команду!", "", "happy");
+  initMic();
+}
+
+function initMic(){
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R){ stbar.innerText = "Микрофон не поддерживается"; return; }
+  rec = new R();
+  rec.lang = "ru-RU";
+  rec.continuous = false;
+  rec.onstart = function(){ stbar.innerText = "Слушаю: скажи 'Эн...'"; };
+  rec.onend = function(){
+    if(!speaking){
+      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200);
+    }
+  };
+  rec.onerror = function(){
+    if(!speaking){
+      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 500);
+    }
+  };
+  rec.onresult = function(e){
+    var raw = e.results.item(0).item(0).transcript.toLowerCase().trim();
+    var mWake = raw.match(/^(эн|эм|эй|n|m)\b[,\s]*(.*)/i);
+    if(mWake){
+      var q = mWake[2].trim();
+      stbar.innerText = "Команда: " + q;
+      if(q) runCmd(q);
+      else say("Я слушаю! Какая команда?", "", "happy");
+    }
+  };
+  try{ rec.start(); }catch(e){}
 }
 
 function lookWorld(){
@@ -122,45 +159,45 @@ function playRPS(){
 }
 
 function say(t, id, cls){
+  speaking = true;
+  if(rec){ try{ rec.abort(); }catch(e){} }
   m(id, cls);
   window.speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(t);
   u.lang = "ru-RU"; u.pitch = 0.75;
+  u.onend = function(){
+    speaking = false;
+    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200); }
+  };
+  u.onerror = function(){
+    speaking = false;
+    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200); }
+  };
   window.speechSynthesis.speak(u);
 }
 
-function talk(){
-  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ alert("Нет микрофона"); return; }
-  var r = new R();
-  r.lang = "ru-RU";
-  r.onstart = function(){ btn.innerText = "Слушаю..."; };
-  r.onend = function(){ btn.innerText = "Говорить"; };
-  r.onresult = function(e){
-    var q = e.results.item(0).item(0).transcript.toLowerCase();
-    if(q.includes("отбой")) say("Отбой взлома! Системы очищены!", "", "happy");
-    else if(q.includes("взлом")||q.includes("хак")) say("Обнаружен взлом Абсолют Солвером Узи!", "svuzi");
-    else if(q.includes("закрой")||q.includes("хватит")||q.includes("не смотр")||q.includes("всё")) stopCam();
-    else if(q.includes("смотри")||q.includes("посмотри")||q.includes("камер")) lookWorld();
-    else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра")) playRPS();
-    else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
-    else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг")) say("Абсолют Солвер запущен!", "sv");
-    else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
-    else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
-    else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи")){ if(strm) stopCam(); else say("Я снова в норме!", "", "happy"); }
-    else if(q.includes("узи")) say("Узи — моя лучшая подруга!", "", "happy");
-    else if(q.includes("джей")) say("Ой, только не Джей!", "", "scared");
-    else if(q.includes("ви")) say("Ви классная, хоть и любит всё крушить!", "", "happy");
-    else if(q.includes("тесс")) say("Тесса спасла нас в особняке Эллиотов!", "", "happy");
-    else if(q.includes("долл")) say("Долл опасна, у неё тоже есть Абсолют Солвер!", "", "scared");
-    else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
-    else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
-    else if(q.includes("оружи")||q.includes("умеешь")) say("У меня есть лезвия, пулемёты, ракеты и лазеры!", "", "happy");
-    else if(q.includes("привет")) say("Привет! Я дрон Эн!", "", "happy");
-    else if(q.includes("как дела")) say("У меня всё супер!", "", "happy");
-    else say("Ого, понятно! Расскажи ещё что-нибудь!", "", "happy");
-  };
-  r.start();
+function runCmd(q){
+  if(q.includes("отбой")) say("Отбой взлома! Системы очищены!", "", "happy");
+  else if(q.includes("взлом")||q.includes("хак")) say("Обнаружен взлом Абсолют Солвером Узи!", "svuzi");
+  else if(q.includes("закрой")||q.includes("хватит")||q.includes("не смотр")||q.includes("всё")) stopCam();
+  else if(q.includes("смотри")||q.includes("посмотри")||q.includes("камер")) lookWorld();
+  else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра")) playRPS();
+  else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
+  else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг")) say("Абсолют Солвер запущен!", "sv");
+  else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
+  else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
+  else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи")){ if(strm) stopCam(); else say("Я снова в норме!", "", "happy"); }
+  else if(q.includes("узи")) say("Узи — моя лучшая подруга!", "", "happy");
+  else if(q.includes("джей")) say("Ой, только не Джей!", "", "scared");
+  else if(q.includes("ви")) say("Ви классная, хоть и любит всё крушить!", "", "happy");
+  else if(q.includes("тесс")) say("Тесса спасла нас в особняке Эллиотов!", "", "happy");
+  else if(q.includes("долл")) say("Долл опасна, у неё тоже есть Абсолют Солвер!", "", "scared");
+  else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
+  else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
+  else if(q.includes("оружи")||q.includes("умеешь")) say("У меня есть лезвия, пулемёты, ракеты и лазеры!", "", "happy");
+  else if(q.includes("привет")) say("Привет! Я дрон Эн!", "", "happy");
+  else if(q.includes("как дела")) say("У меня всё супер!", "", "happy");
+  else say("Ого, понятно! Расскажи ещё что-нибудь!", "", "happy");
 }
 </script>
 </body>
