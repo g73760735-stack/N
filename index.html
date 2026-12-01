@@ -6,9 +6,12 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
 body.hot{background:#220000}
+.hud{display:none;position:fixed;top:12px;right:12px;border:2px solid #ffea00;border-radius:10px;padding:4px;background:#0a0a00;box-shadow:0 0 20px #ffea00;z-index:90;flex-direction:column;align-items:center}
+.hud video{width:26vw;max-width:130px;border-radius:6px;transform:scaleX(-1)}
+.hud span{font-size:10px;margin-top:3px;font-weight:bold}
 .v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
-@keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.15s ease-out}
+@keyframes b{0%,93%,100%{height:30vw;max-height:220px}96%{height:2vw;max-height:12px}}
 .e.happy{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
 .e.scared{transform:scale(0.6,0.7);animation:sh 0.12s infinite}
 @keyframes sh{0%,100%{transform:translate(0,0) scale(0.6,0.7)}50%{transform:translate(-4px,3px) scale(0.6,0.7)}}
@@ -27,6 +30,12 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 </style>
 </head>
 <body>
+
+<div class="hud" id="hud">
+  <video id="cam" autoplay playsinline muted></video>
+  <span>👁 OPTIC SENSOR</span>
+</div>
+<canvas id="cvs" width="32" height="24" style="display:none"></canvas>
 
 <div class="v">
   <div class="gl" id="gl"></div>
@@ -56,6 +65,70 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <script>
 var tmr = null;
 var busy = false;
+var camStream = null;
+var trackTmr = null;
+var prevFrame = null;
+
+function startCam(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    speak("Мой оптический сенсор не поддерживается в этом окне!", "scared");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}, audio: false})
+  .then(function(stream){
+    camStream = stream;
+    var v = document.getElementById("cam");
+    v.srcObject = stream;
+    document.getElementById("hud").style.display = "flex";
+    speak("Оптические сенсоры включены! Я тебя вижу и слежу за тобой!", "happy");
+    
+    var cvs = document.getElementById("cvs");
+    var ctx = cvs.getContext("2d");
+    clearInterval(trackTmr);
+    trackTmr = setInterval(function(){
+      if(v.readyState === v.HAVE_ENOUGH_DATA){
+        ctx.drawImage(v, 0, 0, 32, 24);
+        var frame = ctx.getImageData(0, 0, 32, 24).data;
+        if(prevFrame){
+          var sumX = 0, sumY = 0, count = 0;
+          for(var y = 0; y < 24; y++){
+            for(var x = 0; x < 32; x++){
+              var i = (y * 32 + x) * 4;
+              var diff = Math.abs(frame[i] - prevFrame[i]);
+              if(diff > 35){
+                sumX += (31 - x);
+                sumY += y;
+                count++;
+              }
+            }
+          }
+          if(count > 8){
+            var dx = ((sumX / count) - 16) * 1.8;
+            var dy = ((sumY / count) - 12) * 1.5;
+            e1.style.transform = "translate(" + dx + "px," + dy + "px)";
+            e2.style.transform = "translate(" + dx + "px," + dy + "px)";
+          }
+        }
+        prevFrame = new Uint8ClampedArray(frame);
+      }
+    }, 100);
+  })
+  .catch(function(){
+    speak("Не получилось включить камеру, проверь разрешения!", "scared");
+  });
+}
+
+function stopCam(){
+  clearInterval(trackTmr);
+  if(camStream){
+    camStream.getTracks().forEach(function(tr){ tr.stop(); });
+    camStream = null;
+  }
+  document.getElementById("hud").style.display = "none";
+  e1.style.transform = "translate(0,0)";
+  e2.style.transform = "translate(0,0)";
+  speak("Камера отключена.", "n");
+}
 
 function m(t){
   e1.className = "e";
@@ -132,8 +205,12 @@ function talk(){
 }
 
 function cmd(q){
-  // 1. Визуальные режимы
-  if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
+  // Камера и слежение
+  if(q.indexOf("выключи камер")>-1||q.indexOf("закрой камер")>-1||q.indexOf("не смотри")>-1){ stopCam(); }
+  else if(q.indexOf("камер")>-1||q.indexOf("посмотри")>-1||q.indexOf("следи")>-1||q.indexOf("видишь")>-1||q.indexOf("сканир")>-1){ startCam(); }
+
+  // Визуальные режимы
+  else if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
     gl.style.display = "block";
     setTimeout(function(){ m("x"); speak("Боевой режим активирован!"); }, 400);
   }
@@ -145,29 +222,5 @@ function cmd(q){
   else if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1||q.indexOf("пес")>-1){ speak("Обожаю золотистых ретриверов! Смотри!", "dog"); }
   else if(q.indexOf("перегрев")>-1||q.indexOf("жарко")>-1){ m("overheat"); speak("Температура растёт! Мне срочно нужно машинное масло!"); }
 
-  // 2. Персонажи мультика
-  else if(q.indexOf("узи")>-1||q.indexOf("оуси")>-1){ speak("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном!", "happy"); }
-  else if(q.indexOf("ви ")>-1||q=="ви"||q.indexOf("про ви")>-1){ speak("Ви... она классная, хоть и скрывает свои чувства и любит всё крушить!", "happy"); }
-  else if(q.indexOf("джей")>-1){ speak("Ой, только не Джей! Она наш командир и вечно называет меня бесполезным!", "scared"); }
-  else if(q.indexOf("син")>-1||q.indexOf("сим")>-1){ speak("Син... носительница Абсолют Солвера! От воспоминаний о ней у меня сбоит память!", "scared"); }
-  else if(q.indexOf("тесса")>-1){ speak("Тесса спасла нас со свалки в особняке Эллиотов и дала нам одежду. Она была очень доброй!", "happy"); }
-  else if(q.indexOf("долл")>-1){ speak("Долл — одноклассница Узи, у неё тоже есть Абсолют Солвер, и она очень опасна!", "scared"); }
-  else if(q.indexOf("хан")>-1){ speak("Хан — папа Узи! Он обожает строить гигантские двери в бункере!", "happy"); }
-  else if(q.indexOf("тэд")>-1){ speak("Тэд — крутой парень из рабочих дронов, он всегда на позитиве!", "happy"); }
-  else if(q.indexOf("лиззи")>-1){ speak("Лиззи — самая популярная девчонка в школе, подруга Ви и Долл.", "n"); }
-
-  // 3. Лор, мир и сам Эн
-  else if(q.indexOf("коппер")>-1||q.indexOf("планет")>-1){ speak("Коппер-9 — это ледяная планета-экзопланета, где люди случайно взорвали ядро и остались только дроны!", "n"); }
-  else if(q.indexOf("особняк")>-1||q.indexOf("прошл")>-1){ speak("Раньше я был обычным рабочим дроном-дворецким в особняке Эллиотов на Земле, пока Син всё не изменила.", "scared"); }
-  else if(q.indexOf("бункер")>-1||q.indexOf("двер")>-1){ speak("Рабочие дроны прячутся от нас за тремя огромными стальными дверями в бункере!", "n"); }
-  else if(q.indexOf("шпиль")>-1||q.indexOf("башн")>-1){ speak("Мы построили огромный шпиль из корпусов дронов в центре города, там наша база.", "n"); }
-  else if(q.indexOf("компани")>-1||q.indexOf("джей си")>-1){ speak("Компания JCJenson в космосе создала всех дронов и отправила нас на Коппер-9.", "n"); }
-  else if(q.indexOf("оружи")>-1||q.indexOf("пушк")>-1||q.indexOf("умеешь")>-1||q.indexOf("лезви")>-1){ speak("В мои руки встроены острые лезвия, пулемёты, ракетницы, лазеры и бензопилы! А ещё я умею летать!", "happy"); }
-  else if(q.indexOf("еда")>-1||q.indexOf("ешь")>-1||q.indexOf("пита")>-1||q.indexOf("масло")>-1){ speak("Я питаюсь тёплым машинным маслом рабочих дронов, чтобы не перегреться!", "happy"); }
-  else if(q.indexOf("печень")>-1){ speak("Обожаю печеньки! А ещё я люблю рисовать свою мангу!", "happy"); }
-  else if(q.indexOf("рису")>-1||q.indexOf("манга")>-1){ speak("Я рисую свою собственную мангу! Получается немного кривовато, но с душой!", "happy"); }
-  else if(q.indexOf("кто ты")>-1||q.indexOf("зовут")>-1||q.indexOf("ты кто")>-1){ speak("Я серийный дрон-демонтажник Эн! Номер Эс-Ди-Эн!", "happy"); }
-
-  // 4. Обычное общение
-  else if(q.indexOf("привет")>-1||q.indexOf("хай")>-1||q.indexOf("здрав")>-1){ speak("Привет! Я серийный дрон Эн! Рад тебя слышать!", "happy"); }
+  // Персонажи и лор мультика
   
