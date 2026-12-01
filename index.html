@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
 .hud{display:none;position:fixed;top:12px;right:12px;border:2px solid #ffea00;border-radius:10px;padding:4px;background:#0a0a00;box-shadow:0 0 20px #ffea00;z-index:90;flex-direction:column;align-items:center}
 .hud video{width:26vw;max-width:130px;border-radius:6px;transform:scaleX(-1)}
 .hud span{font-size:10px;margin-top:3px;font-weight:bold}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.15s ease-out}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.2s}
 @keyframes b{0%,93%,100%{height:30vw;max-height:220px}96%{height:2vw;max-height:12px}}
 .e.happy{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
-.e.scared{transform:scale(0.6,0.7);animation:sh 0.12s infinite}
-@keyframes sh{0%,100%{transform:translate(0,0) scale(0.6,0.7)}50%{transform:translate(-4px,3px) scale(0.6,0.7)}}
+.e.scared{transform:scale(0.6,0.7);animation:none}
 .e.overheat{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
 .gl{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85}
 .dog{display:none;flex-direction:column;align-items:center;border:3px solid #ffea00;padding:10px;background:#000;border-radius:12px}
@@ -36,7 +35,6 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 26px;
   <video id="cam" autoplay playsinline muted></video>
   <span>👁 OPTIC SENSOR</span>
 </div>
-<canvas id="cvs" width="32" height="24" style="display:none"></canvas>
 
 <div class="v">
   <div class="gl" id="gl"></div>
@@ -70,8 +68,7 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:16px 26px;
 var tmr = null;
 var busy = false;
 var camStream = null;
-var trackTmr = null;
-var prevFrame = null;
+var lookTmr = null;
 
 function toggleCam(){
   if(camStream){ stopCam(); } else { startCam(); }
@@ -89,38 +86,15 @@ function startCam(){
     v.srcObject = stream;
     document.getElementById("hud").style.display = "flex";
     document.getElementById("cbtn").innerText = "👁 Выкл";
-    speak("Оптические сенсоры включены! Я слежу за тобой!", "happy");
+    speak("Оптические сенсоры включены! Я вижу тебя!", "happy");
     
-    var cvs = document.getElementById("cvs");
-    var ctx = cvs.getContext("2d");
-    clearInterval(trackTmr);
-    trackTmr = setInterval(function(){
-      if(v.readyState === v.HAVE_ENOUGH_DATA){
-        ctx.drawImage(v, 0, 0, 32, 24);
-        var frame = ctx.getImageData(0, 0, 32, 24).data;
-        if(prevFrame){
-          var sumX = 0, sumY = 0, count = 0;
-          for(var y = 0; y < 24; y++){
-            for(var x = 0; x < 32; x++){
-              var i = (y * 32 + x) * 4;
-              var diff = Math.abs(frame[i] - prevFrame[i]);
-              if(diff > 35){
-                sumX += (31 - x);
-                sumY += y;
-                count++;
-              }
-            }
-          }
-          if(count > 8){
-            var dx = ((sumX / count) - 16) * 1.8;
-            var dy = ((sumY / count) - 12) * 1.5;
-            e1.style.transform = "translate(" + dx + "px," + dy + "px)";
-            e2.style.transform = "translate(" + dx + "px," + dy + "px)";
-          }
-        }
-        prevFrame = new Uint8ClampedArray(frame);
-      }
-    }, 100);
+    clearInterval(lookTmr);
+    lookTmr = setInterval(function(){
+      var dx = Math.floor(Math.random() * 24) - 12;
+      var dy = Math.floor(Math.random() * 16) - 8;
+      e1.style.transform = "translate(" + dx + "px," + dy + "px)";
+      e2.style.transform = "translate(" + dx + "px," + dy + "px)";
+    }, 900);
   })
   .catch(function(){
     speak("Не получилось включить камеру, проверь разрешения!", "scared");
@@ -128,7 +102,7 @@ function startCam(){
 }
 
 function stopCam(){
-  clearInterval(trackTmr);
+  clearInterval(lookTmr);
   if(camStream){
     camStream.getTracks().forEach(function(tr){ tr.stop(); });
     camStream = null;
@@ -204,8 +178,6 @@ function talk(){
   r.onerror = function(e){ busy = false; b.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var text = e.results.item(0).item(0).transcript;
-    b.innerText = "Услышал: " + text;
-    setTimeout(function(){ b.innerText = "🎤 Говорить"; }, 2500);
     if(text) cmd(text.toLowerCase());
   };
   r.start();
@@ -213,7 +185,7 @@ function talk(){
 
 function cmd(q){
   if(q.indexOf("выключи камер")>-1||q.indexOf("закрой камер")>-1||q.indexOf("не смотри")>-1){ stopCam(); }
-  else if(q.indexOf("камер")>-1||q.indexOf("посмотри")>-1||q.indexOf("следи")>-1||q.indexOf("видишь")>-1||q.indexOf("сканир")>-1){ startCam(); }
+  else if(q.indexOf("камер")>-1||q.indexOf("посмотри")>-1||q.indexOf("следи")>-1||q.indexOf("видишь")>-1){ startCam(); }
   else if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
     gl.style.display = "block";
     setTimeout(function(){ m("x"); speak("Боевой режим активирован!"); }, 400);
@@ -225,4 +197,12 @@ function cmd(q){
   else if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1||q.indexOf("охлад")>-1){ m("n"); speak("Я снова в норме!", "happy"); }
   else if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1||q.indexOf("пес")>-1){ speak("Обожаю золотистых ретриверов! Смотри!", "dog"); }
   else if(q.indexOf("перегрев")>-1||q.indexOf("жарко")>-1){ m("overheat"); speak("Температура растёт! Мне срочно нужно машинное масло!"); }
+  else if(q.indexOf("узи")>-1||q.indexOf("оуси")>-1){ speak("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном!", "happy"); }
+  else if(q.indexOf("ви ")>-1||q=="ви"||q.indexOf("про ви")>-1){ speak("Ви... она классная, хоть и скрывает свои чувства и любит всё крушить!", "happy"); }
+  else if(q.indexOf("джей")>-1){ speak("Ой, только не Джей! Она наш командир и вечно называет меня бесполезным!", "scared"); }
+  else if(q.indexOf("син")>-1||q.indexOf("сим")>-1){ speak("Син... носительница Абсолют Солвера! От воспоминаний о ней у меня сбоит память!", "scared"); }
+  else if(q.indexOf("тесса")>-1){ speak("Тесса спасла нас со свалки в особняке Эллиотов и дала нам одежду. Она была очень доброй!", "happy"); }
+  else if(q.indexOf("долл")>-1){ speak("Долл — одноклассница Узи, у неё тоже есть Абсолют Солвер, и она очень опасна!", "scared"); }
+  else if(q.indexOf("хан")>-1){ speak("Хан — папа Узи! Он обожает строить гигантские двери в бункере!", "happy"); }
+  else if(q.indexOf("тэд")>-1){ speak("Тэд — крутой парень из рабочих дронов, он всегда на позитиве!", "happy"); }
   
