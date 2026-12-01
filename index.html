@@ -25,7 +25,7 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:3px solid #ffea00;padding:22px 48px;border-radius:16px;font-size:24px;font-weight:bold;position:relative;z-index:9999;touch-action:manipulation}
+button{background:#111;color:#ffea00;border:3px solid #ffea00;padding:22px 48px;border-radius:16px;font-size:24px;font-weight:bold;z-index:9999}
 </style>
 </head>
 <body>
@@ -62,31 +62,28 @@ var KEY = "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";
 var tmr = null;
 var busy = false;
 
-function el(id){ return document.getElementById(id); }
-
 function m(t){
-  var eyes = el("eyes");
   eyes.className = "eyes";
   document.body.className = "";
-  el("dog").style.display = "none";
-  el("gl").style.display = "none";
+  dog.style.display = "none";
+  gl.style.display = "none";
   var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="confused"||t=="overheat");
   eyes.style.display = show ? "flex" : "none";
-  el("e2").style.display = (t=="v") ? "none" : "block";
+  e2.style.display = (t=="v") ? "none" : "block";
   if(t=="happy"||t=="scared"||t=="confused"||t=="overheat") eyes.classList.add(t);
   if(t=="overheat") document.body.className = "hot";
-  if(t=="dog") el("dog").style.display = "flex";
-  el("sv").style.display = t=="v"?"block":"none";
-  el("mx").style.display = t=="x"?"block":"none";
-  el("er").style.display = t=="e"?"block":"none";
-  el("sm").style.display = t=="s"?"block":"none";
-  el("st").style.display = t=="t"?"block":"none";
+  if(t=="dog") dog.style.display = "flex";
+  sv.style.display = t=="v"?"block":"none";
+  mx.style.display = t=="x"?"block":"none";
+  er.style.display = t=="e"?"block":"none";
+  sm.style.display = t=="s"?"block":"none";
+  st.style.display = t=="t"?"block":"none";
 }
 
 function idle(){
   clearTimeout(tmr);
   tmr = setTimeout(function(){
-    if(!busy && el("eyes").style.display !== "none"){
+    if(!busy && eyes.style.display !== "none"){
       say("Эй, ты ещё на месте? Я тут с тобой!", "happy");
     }
     idle();
@@ -97,7 +94,7 @@ function say(t, emo){
   busy = true;
   if(emo) m(emo);
   try{
-    window.speechSynthesis.cancel();
+    speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(t);
     u.lang = "ru-RU";
     u.pitch = 0.65;
@@ -109,7 +106,7 @@ function say(t, emo){
       }
       idle();
     };
-    window.speechSynthesis.speak(u);
+    speechSynthesis.speak(u);
   }catch(e){
     busy = false;
     idle();
@@ -147,25 +144,19 @@ function ask(q){
   };
   x.onerror = function(){ fallback(q); };
   x.ontimeout = function(){ fallback(q); };
-  var sys = "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов. В начале ответа пиши слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL.";
-  try {
-    x.send(JSON.stringify({
-      model: "llama-3.3-70b-versatile",
-      messages: [{role: "system", content: sys}, {role: "user", content: q}]
-    }));
-  } catch(e) { fallback(q); }
+  x.send(JSON.stringify({
+    model: "llama-3.3-70b-versatile",
+    messages: [
+      {role: "system", content: "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов. В начале ответа пиши слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL."},
+      {role: "user", content: q}
+    ]
+  }));
 }
 
 function go(){
-  var btn = el("btn");
-  btn.style.background = "#333";
   idle();
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){
-    btn.innerText = "Нет микрофона";
-    say("Привет! Микрофон тут заблокирован, но я на связи!", "happy");
-    return;
-  }
+  if(!R){ btn.innerText = "Нет микрофона"; return; }
   var r = new R();
   r.lang = "ru-RU";
   r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.innerText = "Слушаю..."; };
@@ -175,10 +166,7 @@ function go(){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
     btn.innerText = q;
     setTimeout(function(){ btn.innerText = "Говорить"; }, 2000);
-    if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
-      el("gl").style.display="block";
-      setTimeout(function(){m("x");say("Боевой режим активирован!");},400);
-    }
+    if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){ gl.style.display="block"; setTimeout(function(){m("x");say("Боевой режим активирован!");},400); }
     else if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ошиб")>-1){ m("e"); say("Критическая ошибка!"); }
     else if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сон")>-1){ m("s"); say("Перехожу в спящий режим."); }
     else if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("абсол")>-1){ m("v"); say("Абсолют Солвер запущен!"); }
