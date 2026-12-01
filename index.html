@@ -20,7 +20,7 @@ body.hack{background:#160024;color:#d500ff}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
 @keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
-#stbar{position:fixed;bottom:14px;font-size:14px;opacity:0.6;letter-spacing:1px;pointer-events:none}
+#stbar{position:fixed;bottom:14px;font-size:14px;opacity:0.7;letter-spacing:1px;pointer-events:none;text-align:center;padding:0 10px}
 </style>
 </head>
 <body onclick="boot()">
@@ -83,7 +83,7 @@ function initMic(){
   rec.onstart = function(){ stbar.innerText = "Слушаю: скажи 'Эн...'"; };
   rec.onend = function(){
     if(!speaking){
-      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200);
+      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 250);
     }
   };
   rec.onerror = function(){
@@ -93,12 +93,22 @@ function initMic(){
   };
   rec.onresult = function(e){
     var raw = e.results.item(0).item(0).transcript.toLowerCase().trim();
-    var mWake = raw.match(/^(эн|эм|эй|n|m)\b[,\s]*(.*)/i);
-    if(mWake){
-      var q = mWake[2].trim();
-      stbar.innerText = "Команда: " + q;
-      if(q) runCmd(q);
-      else say("Я слушаю! Какая команда?", "", "happy");
+    stbar.innerText = "Услышал: " + raw;
+    if(raw === "эн" || raw === "эм" || raw === "эй" || raw === "н" || raw === "м"){
+      say("Я слушаю! Какая команда?", "", "happy");
+      return;
+    }
+    var ok = false;
+    var q = raw;
+    if(raw.indexOf("эн ")===0 || raw.indexOf("эм ")===0 || raw.indexOf("эй ")===0 || raw.indexOf("эн,")===0 || raw.indexOf("эм,")===0 || raw.indexOf("эй,")===0){
+      ok = true;
+      q = raw.slice(2).replace(/^[,.\s]+/, "");
+    } else if(raw.indexOf("н ")===0 || raw.indexOf("м ")===0){
+      ok = true;
+      q = raw.slice(1).trim();
+    }
+    if(ok && q){
+      runCmd(q);
     }
   };
   try{ rec.start(); }catch(e){}
@@ -167,11 +177,11 @@ function say(t, id, cls){
   u.lang = "ru-RU"; u.pitch = 0.75;
   u.onend = function(){
     speaking = false;
-    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200); }
+    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 250); }
   };
   u.onerror = function(){
     speaking = false;
-    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 200); }
+    if(rec){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 250); }
   };
   window.speechSynthesis.speak(u);
 }
