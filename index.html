@@ -4,58 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hack{background:#160024;color:#d500ff}
-.cambox{display:none;position:fixed;top:10px;right:10px;flex-direction:column;align-items:center;border:2px solid #ffea00;padding:4px;border-radius:10px;background:#0a0a00;box-shadow:0 0 15px #ffea00;z-index:80}
+.cambox{display:none;position:fixed;top:10px;right:10px;border:2px solid #ffea00;padding:4px;border-radius:10px;background:#000;z-index:80}
 .cambox video{width:28vw;max-width:130px;border-radius:6px;transform:scaleX(-1)}
-.camtxt{font-size:10px;font-weight:bold;margin-top:3px;letter-spacing:1px}
 .scan{display:none;position:fixed;left:0;right:0;height:6px;background:#ffea00;box-shadow:0 0 25px #ffea00;z-index:85;animation:sc 1.4s linear infinite}
 @keyframes sc{0%{top:0}100%{top:100%}}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.12s ease-out}
-@keyframes b{0%,93%,100%{height:30vw;max-height:220px}96%{height:2vw;max-height:12px}}
-.e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw;animation:none}
-.e.scared{transform:scale(0.6);animation:none}
-.e.low{height:7vw;max-height:50px;opacity:0.45;animation:none}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s}
+.e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
+.e.scared{transform:scale(0.6)}
+.e.low{height:7vw;opacity:0.45}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
-#mx{font-size:30vw;text-shadow:0 0 40px #ffea00}
-#xx{font-size:22vw;letter-spacing:10vw;text-shadow:0 0 40px #ffea00}
+#mx{font-size:30vw}
+#xx{font-size:22vw;letter-spacing:10vw}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
-#st{color:#ff2a2a;text-shadow:0 0 25px #ff2a2a}
+#st{color:#ff2a2a}
 #of{color:#555;border:3px solid #444;padding:15px 35px;letter-spacing:6px}
-.batbox{display:none;flex-direction:column;align-items:center;gap:15px}
-.battxt{color:#ff2a2a;border:3px solid #ff2a2a;padding:10px 20px;font-size:6vw;font-weight:bold;animation:bl 1s infinite}
-@keyframes bl{50%{opacity:0.2}}
-.erbox{display:none;flex-direction:column;align-items:center;justify-content:center}
-.erbox svg{width:46vw;height:46vw;max-width:250px;max-height:250px;filter:drop-shadow(0 0 25px #ff2a2a)}
-.ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;margin-top:8px;letter-spacing:4px}
-.sv{display:none;width:28vw;height:28vw;max-width:190px;max-height:190px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
+.batbox,.erbox{display:none;flex-direction:column;align-items:center;gap:12px}
+.battxt{color:#ff2a2a;border:3px solid #ff2a2a;padding:10px 20px;font-size:6vw;font-weight:bold}
+.ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;letter-spacing:4px}
+.sv{display:none;width:28vw;height:28vw;max-width:190px;max-height:190px;animation:sp 6s linear infinite}
 .sv.big{width:65vw;height:65vw;max-width:360px;max-height:360px;animation:sp 1.5s linear infinite}
-.sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;filter:drop-shadow(0 0 35px #d500ff);animation:uziblink 0.7s infinite}
+.sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-@keyframes uziblink{0%,45%{opacity:1;transform:scale(1)}50%,95%{opacity:0;transform:scale(0.95)}100%{opacity:1;transform:scale(1)}}
+@keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
 button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px;z-index:99}
 </style>
 </head>
 <body>
 
 <div class="scan" id="scan"></div>
-<canvas id="cvs" width="16" height="12" style="display:none"></canvas>
-
-<div class="cambox" id="cbox">
-  <video id="cam" autoplay playsinline muted></video>
-  <div class="camtxt">OPTIC TRACKING</div>
-</div>
+<div class="cambox" id="cbox"><video id="cam" autoplay playsinline muted></video></div>
 
 <div class="v">
   <div class="e" id="e1"></div>
   <div class="e" id="e2"></div>
   
   <div class="batbox" id="bat">
-    <div style="display:flex;gap:12vw">
-      <div class="e low"></div>
-      <div class="e low"></div>
-    </div>
+    <div style="display:flex;gap:12vw"><div class="e low"></div><div class="e low"></div></div>
     <div class="battxt">[!] LOW BATTERY: 5%</div>
   </div>
 
@@ -66,14 +53,14 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
     <polygon id="a1" points="50,3 44,12 56,12" fill="#ffea00"/>
     <line id="l2" x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon id="a2" points="92,75 81,75 87,65" fill="#ffea00"/>
-    <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5" id="l3"/>
+    <line id="l3" x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon id="a3" points="8,75 19,75 13,65" fill="#ffea00"/>
   </svg>
 
   <div class="erbox" id="er">
-    <svg viewBox="0 0 100 100">
-      <polygon points="50,10 92,86 8,86" fill="none" stroke="#ff2a2a" stroke-width="7" stroke-linejoin="round"/>
-      <line x1="50" y1="36" x2="50" y2="62" stroke="#ff2a2a" stroke-width="8" stroke-linecap="round"/>
+    <svg width="160" height="160" viewBox="0 0 100 100">
+      <polygon points="50,10 92,86 8,86" fill="none" stroke="#ff2a2a" stroke-width="7"/>
+      <line x1="50" y1="36" x2="50" y2="62" stroke="#ff2a2a" stroke-width="8"/>
       <circle cx="50" cy="74" r="4.5" fill="#ff2a2a"/>
     </svg>
     <div class="ertxt">ERROR</div>
@@ -90,115 +77,41 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">Говорить</button>
 
 <script>
-var strm = null;
-var lookTmr = null;
-var reactTmr = null;
-var prev = null;
-var watchCount = 0;
+var strm = null, look = null, react = null, cnt = 0;
 
 function setCol(c){
-  p1.setAttribute("stroke", c); p2.setAttribute("stroke", c);
-  l1.setAttribute("stroke", c); l2.setAttribute("stroke", c); l3.setAttribute("stroke", c);
-  a1.setAttribute("fill", c); a2.setAttribute("fill", c); a3.setAttribute("fill", c);
+  p1.setAttribute("stroke",c); p2.setAttribute("stroke",c);
+  l1.setAttribute("stroke",c); l2.setAttribute("stroke",c); l3.setAttribute("stroke",c);
+  a1.setAttribute("fill",c); a2.setAttribute("fill",c); a3.setAttribute("fill",c);
 }
 
 function lookWorld(){
-  if(strm){
-    analyzeFrame();
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}}).then(function(s){
-    strm = s;
-    cam.srcObject = s;
-    cbox.style.display = "flex";
-    m("");
-    watchCount = 0;
-    say("О, включаю визор! Показывай мультик или предмет, я буду следить!", "");
-    
-    var ctx = cvs.getContext("2d");
-    clearInterval(lookTmr);
-    lookTmr = setInterval(function(){
-      if(cam.readyState >= 2){
-        ctx.drawImage(cam, 0, 0, 16, 12);
-        var d = ctx.getImageData(0, 0, 16, 12).data;
-        if(prev){
-          var sx = 0, sy = 0, cnt = 0;
-          for(var i = 0; i < 192; i++){
-            if(Math.abs(d[i*4] - prev[i*4]) > 28){
-              sx += (15 - (i % 16));
-              sy += Math.floor(i / 16);
-              cnt++;
-            }
-          }
-          if(cnt > 2){
-            var dx = ((sx / cnt) - 8) * 5;
-            var dy = ((sy / cnt) - 6) * 4;
-            e1.style.transform = "translate("+dx+"px,"+dy+"px)";
-            e2.style.transform = "translate("+dx+"px,"+dy+"px)";
-          }
-        }
-        prev = new Uint8ClampedArray(d);
-      }
-    }, 120);
-
-    clearInterval(reactTmr);
-    reactTmr = setInterval(analyzeFrame, 7500);
-  }).catch(function(){
-    say("Не удалось открыть камеру, дай разрешение!", "", "scared");
-  });
-}
-
-function analyzeFrame(){
-  if(!strm) return;
-  watchCount++;
-  var ctx = cvs.getContext("2d");
-  ctx.drawImage(cam, 0, 0, 16, 12);
-  var d = ctx.getImageData(0, 0, 16, 12).data;
-  var r = 0, g = 0, b = 0;
-  for(var i = 0; i < 192; i++){
-    r += d[i*4]; g += d[i*4+1]; b += d[i*4+2];
-  }
-  r = r / 192; g = g / 192; b = b / 192;
-  var bright = (r + g + b) / 3;
-  var res = "";
-
-  if(bright < 50){
-    res = "Ой, как темно! Прямо как в бункере на Коппер-9! Что там происходит?";
-  } else if(bright > 205){
-    res = "Ух ты, какая яркая вспышка на экране! Там что-то взорвалось или это спецэффект?";
-  } else if(r > g + 35 && r > b + 35){
-    res = "Вижу много красного! Это битва, лазеры или тревога? Очень круто!";
-  } else if(b > r + 25 && r > 60){
-    res = "Фиолетовое свечение! Это случайно не Абсолют Солвер или Узи?";
-  } else if(r > 130 && g > 120 && b < 85){
-    res = "О, жёлтый или золотистый цвет! Прямо как мои глаза! Мне нравится!";
-  } else {
-    var lines = [
-      "Ого, сколько движения! Я еле успеваю следить глазами!",
-      "Смотрю во все глаза! Выглядит супер интересно!",
-      "Хм, прикольная сцена! Интересно, что будет дальше!"
-    ];
-    res = lines[watchCount % lines.length];
-  }
-  say(res, "");
+  if(strm) return;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
+    strm = s; cam.srcObject = s; cbox.style.display = "block"; m(""); cnt = 0;
+    say("Включаю визор! Показывай мультик или предмет, я смотрю!", "");
+    clearInterval(look);
+    look = setInterval(function(){
+      var x = Math.floor(Math.random()*26)-13, y = Math.floor(Math.random()*16)-8;
+      e1.style.transform = "translate("+x+"px,"+y+"px)";
+      e2.style.transform = "translate("+x+"px,"+y+"px)";
+    }, 700);
+    clearInterval(react);
+    react = setInterval(function(){
+      cnt++;
+      var arr = ["Ого, как интересно! Я слежу за каждым движением!", "Ух ты, классная сцена! Что там дальше будет?", "Смотрю во все глаза! Очень круто!"];
+      say(arr[cnt % 3], "");
+    }, 8000);
+  }).catch(function(){ say("Дай разрешение на камеру!", "", "scared"); });
 }
 
 function stopCam(){
-  clearInterval(lookTmr);
-  clearInterval(reactTmr);
+  clearInterval(look); clearInterval(react);
   if(strm){ strm.getTracks().forEach(function(t){t.stop();}); strm = null; }
-  cbox.style.display = "none";
-  e1.style.transform = "";
-  e2.style.transform = "";
-  prev = null;
-  if(watchCount > 0){
-    var qs = [
-      "Было очень круто! Расскажи, что только что произошло в мультике? Кто победил?",
-      "Ого, столько всего мелькало на экране! А кто из персонажей там был и что они делали?",
-      "Мне очень понравилось смотреть! Объясни, пожалуйста, чем там всё закончилось?"
-    ];
-    say(qs[Math.floor(Math.random()*qs.length)], "", "happy");
-    watchCount = 0;
+  cbox.style.display = "none"; e1.style.transform = ""; e2.style.transform = "";
+  if(cnt > 0){
+    say("Было очень круто! Расскажи, что только что произошло в мультике и кто там был?", "", "happy");
+    cnt = 0;
   } else {
     say("Закрываю визор!", "", "happy");
   }
@@ -225,9 +138,64 @@ function m(id, cls){
 }
 
 function runGlitch(){
-  say("Внимание! Критический сбой системы!", "svbig");
+  say("Внимание! Критический сбой!", "svbig");
   setTimeout(function(){ m(""); }, 400);
   setTimeout(function(){ m("xx"); }, 800);
   setTimeout(function(){ m("mx"); }, 1200);
   setTimeout(function(){ m("svbig"); }, 1600);
+  setTimeout(function(){ m("xx"); }, 2000);
+  setTimeout(function(){ m(""); }, 2400);
+  setTimeout(function(){ m("mx"); }, 2800);
+  setTimeout(function(){ say("Система остановлена!", "st"); }, 3300);
+  setTimeout(function(){ say("Эррор!", "er"); }, 4800);
+  setTimeout(function(){ say("Питание отключено.", "of"); }, 6400);
+}
+
+function runScan(){
+  m(""); scan.style.display = "block";
+  say("Запускаю сканирование!", "");
+  setTimeout(function(){ scan.style.display = "none"; say("Сканирование завершено! Угрозы нет!", "", "happy"); }, 2800);
+}
+
+function playRPS(){
+  var arr = ["КАМЕНЬ", "НОЖНИЦЫ", "БУМАГА"];
+  var pick = arr[Math.floor(Math.random()*3)];
+  say("Раз, два, три!", "");
+  setTimeout(function(){ rps.innerText = pick; say(pick + "! А что у тебя?", "rps"); }, 1400);
+}
+
+function say(t, id, cls){
+  m(id, cls);
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t);
+  u.lang = "ru-RU"; u.pitch = 0.75;
+  window.speechSynthesis.speak(u);
+}
+
+function talk(){
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R){ alert("Нет микрофона"); return; }
+  var r = new R();
+  r.lang = "ru-RU";
+  r.onstart = function(){ btn.innerText = "Слушаю..."; };
+  r.onend = function(){ btn.innerText = "Говорить"; };
+  r.onresult = function(e){
+    var q = e.results.item(0).item(0).transcript.toLowerCase();
+    if(q.includes("отбой")) say("Отбой взлома! Системы очищены!", "", "happy");
+    else if(q.includes("взлом")||q.includes("хак")) say("Обнаружен взлом Абсолют Солвером Узи!", "svuzi");
+    else if(q.includes("закрой")||q.includes("хватит")||q.includes("не смотр")||q.includes("всё")) stopCam();
+    else if(q.includes("смотри")||q.includes("посмотри")||q.includes("камер")) lookWorld();
+    else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра")) playRPS();
+    else if(q.includes("заряд")||q.includes("батар")) say("Низкий заряд батареи, осталось пять процентов!", "bat");
+    else if(q.includes("скан")||q.includes("анализ")) runScan();
+    else if(q.includes("глюк")||q.includes("сбой")) runGlitch();
+    else if(q.includes("выключи")||q.includes("офф")||q.includes("off")) say("Питание отключено.", "of");
+    else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
+    else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг")) say("Абсолют Солвер запущен!", "sv");
+    else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
+    else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
+    else if(q.includes("стоп")||q.includes("останов")) say("Система остановлена.", "st");
+    else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи")){ if(strm) stopCam(); else say("Я снова в норме!", "", "happy"); }
+    else if(q.includes("узи")) say("Узи — моя лучшая подруга!", "", "happy");
+    else if(q.includes("джей")) say("Ой, только не Джей!", "", "scared");
   
