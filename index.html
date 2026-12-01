@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.kbtn{position:fixed;top:12px;left:12px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:10px 14px;border-radius:10px;font-size:18px;z-index:99}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
 .eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:lk 6s infinite}
 @keyframes lk{0%,45%,100%{transform:translate(0,0)}55%,65%{transform:translate(-12px,-5px)}75%,85%{transform:translate(12px,4px)}}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
@@ -13,7 +17,6 @@ body.hot{background:#220000}
 .eyes.confused #e1{transform:scale(1.18);animation:none}
 .eyes.confused #e2{transform:scale(0.6,0.5);animation:none}
 .eyes.overheat .e{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
-.gl{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85}
 .dog{display:none;flex-direction:column;align-items:center;border:3px solid #ffea00;padding:10px;background:#000;border-radius:12px}
 .dog img{width:50vw;max-width:240px;border-radius:8px}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
@@ -23,26 +26,25 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;z-index:99}
-</style></head><body>
-
-<button class="kbtn" id="kbtn">🔑</button>
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
 
 <div class="v">
-  <div class="gl" id="gl"></div>
   <div class="eyes" id="eyes">
     <div class="e" id="e1"></div>
     <div class="e" id="e2"></div>
   </div>
   <div class="dog" id="dog">
-    <img src="https://unsplash.com" alt="Dog">
+    <img src="https://unsplash.com">
   </div>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-    <line x1="50,24" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-    <line x1="73" y1="64" x2="87,72" stroke="#ffea00" stroke-width="4.5"/>
+    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
     <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
@@ -53,7 +55,7 @@ body.hot{background:#220000}
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
 
-<button id="btn">🎤 Говорить</button>
+<button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
 var KEY = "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";
@@ -64,7 +66,6 @@ function m(t){
   eyes.className = "eyes";
   document.body.className = "";
   dog.style.display = "none";
-  gl.style.display = "none";
   var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="confused"||t=="overheat");
   eyes.style.display = show ? "flex" : "none";
   e2.style.display = (t=="v") ? "none" : "block";
@@ -99,7 +100,9 @@ function say(t, emo){
     u.rate = 1.1;
     u.onend = function(){
       busy = false;
-      if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog") setTimeout(function(){m("n");},1200);
+      if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog"){
+        setTimeout(function(){m("n");},1200);
+      }
       idle();
     };
     speechSynthesis.speak(u);
@@ -118,7 +121,8 @@ function ask(q){
   x.onload = function(){
     if(x.status === 200){
       var d = JSON.parse(x.responseText);
-      var ans = d.choices.shift().message.content;
+      var item = d.choices.shift();
+      var ans = item.message.content;
       var emo = "n";
       if(ans.indexOf("HAPPY")>-1) emo = "happy";
       else if(ans.indexOf("SCARED")>-1) emo = "scared";
@@ -131,45 +135,48 @@ function ask(q){
     }
   };
   x.onerror = function(){ say("Нет связи с сервером!", "scared"); };
-  x.send(JSON.stringify({
+  var body = JSON.stringify({
     model: "llama-3.3-70b-versatile",
     messages: [
-      {role: "system", content: "Ты — дрон Эн (N) из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, иногда задавай встречный вопрос. В начале ответа пиши одно слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL."},
+      {role: "system", content: "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, иногда задавай встречный вопрос. В начале ответа пиши одно слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL."},
       {role: "user", content: q}
     ]
-  }));
+  });
+  x.send(body);
 }
 
-kbtn.onclick = function(){
-  var k = prompt("Вставь ключ Groq:", KEY);
-  if(k && k.length > 10){ KEY = k.trim(); say("Ключ сохранён!", "happy"); }
-};
-
-btn.onclick = function(){
+function talk(){
   idle();
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ btn.innerText = "Нет микрофона"; return; }
+  if(!R){ btn.innerText = "Не поддерживается"; return; }
   var r = new R();
   r.lang = "ru-RU";
-  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.innerText = "🔴 Слушаю..."; };
-  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.innerText = "🎤 Говорить"; };
+  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.style.color = "#fff"; btn.innerText = "🔴 Слушаю..."; };
+  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.style.color = "#ffea00"; btn.innerText = "🎤 Говорить"; };
+  r.onerror = function(e){ busy = false; btn.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText = q;
+    btn.innerText = "Услышал: " + q;
     setTimeout(function(){ btn.innerText = "🎤 Говорить"; }, 2000);
-    if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ gl.style.display="block"; setTimeout(function(){m("x");say("Боевой режим!");},400); }
-    else if(q.includes("error")||q.includes("эррор")||q.includes("ошиб")){ m("e"); say("Критическая ошибка!"); }
-    else if(q.includes("sleep")||q.includes("слип")||q.includes("сон")){ m("s"); say("Спящий режим."); }
-    else if(q.includes("solv")||q.includes("солв")||q.includes("абсол")){ m("v"); say("Абсолют Солвер!"); }
-    else if(q.includes("стоп")||q.includes("stop")||q.includes("выкл")){ m("t"); say("Система остановлена."); }
-    else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
-    else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
-    else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
-    else if(q.includes("узи")||q.includes("оуси")){ say("Узи — моя лучшая подруга!", "happy"); }
-    else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
-    else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
-    else { ask(q); }
+    cmd(q);
   };
   r.start();
-};
-</script></body></html>
+}
+
+function cmd(q){
+  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ m("x"); say("Боевой режим активирован!"); }
+  else if(q.includes("error")||q.includes("эррор")||q.includes("ошиб")){ m("e"); say("Критическая ошибка!"); }
+  else if(q.includes("sleep")||q.includes("слип")||q.includes("сон")){ m("s"); say("Перехожу в спящий режим."); }
+  else if(q.includes("solv")||q.includes("солв")||q.includes("абсол")){ m("v"); say("Абсолют Солвер запущен!"); }
+  else if(q.includes("стоп")||q.includes("stop")||q.includes("выкл")){ m("t"); say("Система остановлена."); }
+  else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
+  else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
+  else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
+  else if(q.includes("узи")||q.includes("оуси")){ say("Узи — моя лучшая подруга!", "happy"); }
+  else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
+  else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
+  else { ask(q); }
+}
+</script>
+</body>
+</html>
