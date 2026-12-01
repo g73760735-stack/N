@@ -54,6 +54,9 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
+var tmr = null;
+var busy = false;
+
 function m(t){
   e1.className = "e";
   e2.className = "e";
@@ -76,7 +79,18 @@ function m(t){
   st.style.display = t=="t"?"block":"none";
 }
 
+function idle(){
+  clearTimeout(tmr);
+  tmr = setTimeout(function(){
+    if(!busy && e1.style.display !== "none"){
+      speak("Эй, ты ещё на месте? Я тут жду твоих команд!", "happy");
+    }
+    idle();
+  }, 25000);
+}
+
 function speak(text, emo){
+  busy = true;
   if(emo) m(emo);
   setTimeout(function(){
     window.speechSynthesis.cancel();
@@ -85,22 +99,25 @@ function speak(text, emo){
     u.pitch = 0.78;
     u.rate = 1.08;
     u.onend = function(){
+      busy = false;
       if(emo=="happy"||emo=="scared"||emo=="dog"){
         setTimeout(function(){ m("n"); }, 1500);
       }
+      idle();
     };
     window.speechSynthesis.speak(u);
   }, 150);
 }
 
 function talk(){
+  idle();
   var b = document.getElementById("btn");
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!R){ b.innerText = "Нет микрофона"; return; }
   var r = new R();
   r.lang = "ru-RU";
-  r.onstart = function(){ b.innerText = "🔴 Слушаю..."; };
-  r.onerror = function(e){ b.innerText = "Ошибка: " + e.error; };
+  r.onstart = function(){ busy = true; b.innerText = "🔴 Слушаю..."; };
+  r.onerror = function(e){ busy = false; b.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var text = "";
     try { text = e.results.item(0).item(0).transcript; } catch(err){}
@@ -109,98 +126,48 @@ function talk(){
     }
     b.innerText = "Услышал: " + text;
     setTimeout(function(){ b.innerText = "🎤 Говорить"; }, 2500);
-    if(text) cmd(text);
+    if(text) cmd(text.toLowerCase());
   };
   r.start();
 }
 
-function solveMath(q){
-  var clean = q.replace(/сколько будет|посчитай|вычисли|реши/gi, "")
-               .replace(/плюс/gi, "+")
-               .replace(/минус/gi, "-")
-               .replace(/умножить на|умножить|х/gi, "*")
-               .replace(/разделить на|делить на|разделить/gi, "/")
-               .replace(/[^0-9+\-*/().]/g, "");
-  if(clean && /[0-9]/.test(clean) && /[+\-*/]/.test(clean)){
-    try {
-      var res = Function("return " + clean)();
-      if(typeof res === "number" && !isNaN(res)){
-        return res;
-      }
-    } catch(e){}
-  }
-  return null;
-}
-
-function cmd(raw){
-  var q = raw.toLowerCase();
+function cmd(q){
+  // 1. Визуальные режимы
   if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
     gl.style.display = "block";
     setTimeout(function(){ m("x"); speak("Боевой режим активирован!"); }, 400);
-    return;
   }
-  if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ерор")>-1||q.indexOf("ошиб")>-1){ m("e"); speak("Внимание! Критическая ошибка!"); return; }
-  if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сп")>-1||q.indexOf("сон")>-1){ m("s"); speak("Перехожу в спящий режим."); return; }
-  if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("салв")>-1||q.indexOf("сольв")>-1||q.indexOf("золв")>-1||q.indexOf("абсол")>-1||q.indexOf("треуг")>-1){ m("v"); speak("Абсолют Солвер запущен!"); return; }
-  if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("останов")>-1||q.indexOf("выкл")>-1){ m("t"); speak("Система остановлена."); return; }
-  if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1||q.indexOf("охлад")>-1){ m("n"); speak("Я снова в норме!", "happy"); return; }
-  if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1){ speak("Обожаю золотистых ретриверов! Смотри!", "dog"); return; }
-  if(q.indexOf("перегрев")>-1||q.indexOf("масло")>-1||q.indexOf("жарко")>-1){ m("overheat"); speak("Температура растёт! Мне срочно нужно машинное масло!"); return; }
-  if(q.indexOf("узи")>-1||q.indexOf("оуси")>-1){ speak("Узи — моя лучшая подруга!", "happy"); return; }
-  if(q.indexOf("джей")>-1){ speak("Ой, только не Джей! Она вечно называет меня бесполезным!", "scared"); return; }
-  if(q.indexOf("син")>-1||q.indexOf("сим")>-1){ speak("Син... от воспоминаний о ней у меня сбоит система!", "scared"); return; }
+  else if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ерор")>-1||q.indexOf("ошиб")>-1){ m("e"); speak("Внимание! Критическая ошибка!"); }
+  else if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сп")>-1||q.indexOf("сон")>-1){ m("s"); speak("Перехожу в спящий режим."); }
+  else if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("салв")>-1||q.indexOf("сольв")>-1||q.indexOf("золв")>-1||q.indexOf("абсол")>-1||q.indexOf("треуг")>-1){ m("v"); speak("Абсолют Солвер запущен!"); }
+  else if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("останов")>-1||q.indexOf("выкл")>-1){ m("t"); speak("Система остановлена."); }
+  else if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1||q.indexOf("охлад")>-1){ m("n"); speak("Я снова в норме!", "happy"); }
+  else if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1||q.indexOf("пес")>-1){ speak("Обожаю золотистых ретриверов! Смотри!", "dog"); }
+  else if(q.indexOf("перегрев")>-1||q.indexOf("жарко")>-1){ m("overheat"); speak("Температура растёт! Мне срочно нужно машинное масло!"); }
 
-  var mathRes = solveMath(q);
-  if(mathRes !== null){
-    speak("Это будет " + mathRes + ".", "happy");
-    return;
-  }
+  // 2. Персонажи мультика
+  else if(q.indexOf("узи")>-1||q.indexOf("оуси")>-1){ speak("Узи — моя лучшая подруга! Она крутая, хоть и пугает меня своим рельсотроном!", "happy"); }
+  else if(q.indexOf("ви ")>-1||q=="ви"||q.indexOf("про ви")>-1){ speak("Ви... она классная, хоть и скрывает свои чувства и любит всё крушить!", "happy"); }
+  else if(q.indexOf("джей")>-1){ speak("Ой, только не Джей! Она наш командир и вечно называет меня бесполезным!", "scared"); }
+  else if(q.indexOf("син")>-1||q.indexOf("сим")>-1){ speak("Син... носительница Абсолют Солвера! От воспоминаний о ней у меня сбоит память!", "scared"); }
+  else if(q.indexOf("тесса")>-1){ speak("Тесса спасла нас со свалки в особняке Эллиотов и дала нам одежду. Она была очень доброй!", "happy"); }
+  else if(q.indexOf("долл")>-1){ speak("Долл — одноклассница Узи, у неё тоже есть Абсолют Солвер, и она очень опасна!", "scared"); }
+  else if(q.indexOf("хан")>-1){ speak("Хан — папа Узи! Он обожает строить гигантские двери в бункере!", "happy"); }
+  else if(q.indexOf("тэд")>-1){ speak("Тэд — крутой парень из рабочих дронов, он всегда на позитиве!", "happy"); }
+  else if(q.indexOf("лиззи")>-1){ speak("Лиззи — самая популярная девчонка в школе, подруга Ви и Долл.", "n"); }
 
-  askRealAI(raw);
-}
+  // 3. Лор, мир и сам Эн
+  else if(q.indexOf("коппер")>-1||q.indexOf("планет")>-1){ speak("Коппер-9 — это ледяная планета-экзопланета, где люди случайно взорвали ядро и остались только дроны!", "n"); }
+  else if(q.indexOf("особняк")>-1||q.indexOf("прошл")>-1){ speak("Раньше я был обычным рабочим дроном-дворецким в особняке Эллиотов на Земле, пока Син всё не изменила.", "scared"); }
+  else if(q.indexOf("бункер")>-1||q.indexOf("двер")>-1){ speak("Рабочие дроны прячутся от нас за тремя огромными стальными дверями в бункере!", "n"); }
+  else if(q.indexOf("шпиль")>-1||q.indexOf("башн")>-1){ speak("Мы построили огромный шпиль из корпусов дронов в центре города, там наша база.", "n"); }
+  else if(q.indexOf("компани")>-1||q.indexOf("джей си")>-1){ speak("Компания JCJenson в космосе создала всех дронов и отправила нас на Коппер-9.", "n"); }
+  else if(q.indexOf("оружи")>-1||q.indexOf("пушк")>-1||q.indexOf("умеешь")>-1||q.indexOf("лезви")>-1){ speak("В мои руки встроены острые лезвия, пулемёты, ракетницы, лазеры и бензопилы! А ещё я умею летать!", "happy"); }
+  else if(q.indexOf("еда")>-1||q.indexOf("ешь")>-1||q.indexOf("пита")>-1||q.indexOf("масло")>-1){ speak("Я питаюсь тёплым машинным маслом рабочих дронов, чтобы не перегреться!", "happy"); }
+  else if(q.indexOf("печень")>-1){ speak("Обожаю печеньки! А ещё я люблю рисовать свою мангу!", "happy"); }
+  else if(q.indexOf("рису")>-1||q.indexOf("манга")>-1){ speak("Я рисую свою собственную мангу! Получается немного кривовато, но с душой!", "happy"); }
+  else if(q.indexOf("кто ты")>-1||q.indexOf("зовут")>-1||q.indexOf("ты кто")>-1){ speak("Я серийный дрон-демонтажник Эн! Номер Эс-Ди-Эн!", "happy"); }
 
-function askRealAI(q){
-  var b = document.getElementById("btn");
-  b.innerText = "⏳ Думаю...";
-  var sys = "Ты умный искусственный интеллект, который общается вежливо и дружелюбно в стиле дрона Эна. Отвечай точно, по делу и без глупостей на любые вопросы (учеба, наука, жизнь). Никогда не упоминай печеньки и масло, если не спрашивают. Отвечай на русском языке, кратко (2-3 предложения), без смайликов и звездочек.";
-  var url = "https://pollinations.ai" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys) + "&model=openai";
+  // 4. Обычное общение
+  else if(q.indexOf("привет")>-1||q.indexOf("хай")>-1||q.indexOf("здрав")>-1){ speak("Привет! Я серийный дрон Эн! Рад тебя слышать!", "happy"); }
   
-  var xhr = new XMLHttpRequest();
-  xhr.open("GET", url, true);
-  xhr.timeout = 8000;
-  xhr.onload = function(){
-    b.innerText = "🎤 Говорить";
-    if(xhr.status === 200 && xhr.responseText){
-      var ans = xhr.responseText.replace(/[\*\#]/g, "").trim();
-      speak(ans, "happy");
-    } else {
-      wikiFallback(q);
-    }
-  };
-  xhr.onerror = function(){ b.innerText = "🎤 Говорить"; wikiFallback(q); };
-  xhr.ontimeout = function(){ b.innerText = "🎤 Говорить"; wikiFallback(q); };
-  xhr.send();
-}
-
-function wikiFallback(q){
-  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему|зачем|как|объясни/gi, "").trim();
-  if(!clean) clean = q;
-  var cb = "w" + Math.floor(Math.random() * 99999);
-  var s = document.createElement("script");
-  window[cb] = function(d){
-    delete window[cb];
-    s.remove();
-    var arr = Array.isArray(d) ? d.pop() : null;
-    var text = (Array.isArray(arr) && arr.length > 0) ? arr.shift() : "";
-    if(text){
-      speak(text.split(".").slice(0, 2).join(".") + ".", "happy");
-    } else {
-      speak("Не удалось загрузить ответ из сети, проверь подключение к интернету.", "scared");
-    }
-  };
-  s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
-  document.body.appendChild(s);
-}
-</script>
-</body>
-</html>
