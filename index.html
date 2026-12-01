@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru" translate="no">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw}
 .eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:lk 6s infinite}
 @keyframes lk{0%,45%,100%{transform:translate(0,0)}55%,65%{transform:translate(-12px,-5px)}75%,85%{transform:translate(12px,4px)}}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
@@ -50,12 +49,12 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
     <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
   </svg>
   <div class="x" id="mx">X</div>
-  <div class="er" id="er">⚠ ERROR</div>
+  <div class="er" id="er">ERROR</div>
   <div class="sm" id="sm">SLEEP MODE</div>
-  <div class="st" id="st">⛔ SYSTEM STOPPED</div>
+  <div class="st" id="st">SYSTEM STOPPED</div>
 </div>
 
-<button id="btn" onclick="talk()">🎤 Говорить</button>
+<button id="btn" onclick="talk()">Говорить</button>
 
 <script>
 var KEY = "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";
@@ -83,7 +82,7 @@ function idle(){
   clearTimeout(tmr);
   tmr = setTimeout(function(){
     if(!busy && eyes.style.display !== "none"){
-      say("Эй, ты ещё на месте? Я тут жду твоих команд!", "confused");
+      say("Эй, ты еще на месте? Я жду твоих команд!", "confused");
     }
     idle();
   }, 25000);
@@ -121,28 +120,24 @@ function ask(q){
   x.onload = function(){
     if(x.status === 200){
       var d = JSON.parse(x.responseText);
-      var item = d.choices.shift();
-      var ans = item.message.content;
+      var ans = d.choices.shift().message.content;
       var emo = "n";
       if(ans.indexOf("HAPPY")>-1) emo = "happy";
       else if(ans.indexOf("SCARED")>-1) emo = "scared";
       else if(ans.indexOf("CONFUSED")>-1) emo = "confused";
       else if(ans.indexOf("DOG")>-1) emo = "dog";
-      ans = ans.replace(/HAPPY|SCARED|CONFUSED|DOG|NORMAL/g, "").trim();
+      ans = ans.replace("HAPPY","").replace("SCARED","").replace("CONFUSED","").replace("DOG","").replace("NORMAL","").trim();
       say(ans, emo);
     } else {
       say("Ошибка сервера: " + x.status, "scared");
     }
   };
   x.onerror = function(){ say("Нет связи с сервером!", "scared"); };
-  var body = JSON.stringify({
+  var sys = "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, иногда задавай вопрос. В начале ответа пиши слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL.";
+  x.send(JSON.stringify({
     model: "llama-3.3-70b-versatile",
-    messages: [
-      {role: "system", content: "Ты дрон Эн из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, иногда задавай встречный вопрос. В начале ответа пиши одно слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL."},
-      {role: "user", content: q}
-    ]
-  });
-  x.send(body);
+    messages: [{role: "system", content: sys}, {role: "user", content: q}]
+  }));
 }
 
 function talk(){
@@ -151,13 +146,13 @@ function talk(){
   if(!R){ btn.innerText = "Не поддерживается"; return; }
   var r = new R();
   r.lang = "ru-RU";
-  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.style.color = "#fff"; btn.innerText = "🔴 Слушаю..."; };
-  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.style.color = "#ffea00"; btn.innerText = "🎤 Говорить"; };
+  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.innerText = "Слушаю..."; };
+  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.innerText = "Говорить"; };
   r.onerror = function(e){ busy = false; btn.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText = "Услышал: " + q;
-    setTimeout(function(){ btn.innerText = "🎤 Говорить"; }, 2000);
+    btn.innerText = q;
+    setTimeout(function(){ btn.innerText = "Говорить"; }, 2000);
     cmd(q);
   };
   r.start();
@@ -172,7 +167,7 @@ function cmd(q){
   else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
   else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
   else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
-  else if(q.includes("узи")||q.includes("оуси")){ say("Узи — моя лучшая подруга!", "happy"); }
+  else if(q.includes("узи")||q.includes("оуси")){ say("Узи моя лучшая подруга! А как проходит твой день?", "happy"); }
   else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
   else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
   else { ask(q); }
