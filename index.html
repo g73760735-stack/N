@@ -96,16 +96,16 @@ function initMic(){
   rec.onresult = function(e){
     var raw = e.results.item(0).item(0).transcript.toLowerCase().trim();
     stbar.innerText = "Услышал: " + raw;
-    if(raw === "эн" || raw === "эм" || raw === "эй" || raw === "н" || raw === "м"){
+    if(raw == "эн" || raw == "эм" || raw == "эй" || raw == "н" || raw == "м"){
       say("Я слушаю! Какая команда?", "", "happy");
       return;
     }
     var ok = false;
     var q = raw;
-    if(raw.indexOf("эн ")===0 || raw.indexOf("эм ")===0 || raw.indexOf("эй ")===0 || raw.indexOf("эн,")===0 || raw.indexOf("эм,")===0 || raw.indexOf("эй,")===0){
+    if(raw.indexOf("эн ")==0 || raw.indexOf("эм ")==0 || raw.indexOf("эй ")==0 || raw.indexOf("эн,")==0 || raw.indexOf("эм,")==0 || raw.indexOf("эй,")==0){
       ok = true;
-      q = raw.slice(2).replace(/^[,.\s]+/, "");
-    } else if(raw.indexOf("н ")===0 || raw.indexOf("м ")===0){
+      q = raw.slice(2).trim();
+    } else if(raw.indexOf("н ")==0 || raw.indexOf("м ")==0){
       ok = true;
       q = raw.slice(1).trim();
     }
@@ -213,4 +213,6 @@ function runCmd(q){
   else if(q.includes("как дела")) say("У меня всё супер!", "", "happy");
   else say("Ого, понятно! Расскажи ещё что-нибудь!", "", "happy");
 }
-  
+</script>
+</body>
+</html>
