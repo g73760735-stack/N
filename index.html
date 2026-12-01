@@ -6,11 +6,13 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
 body.hack{background:#160024;color:#d500ff}
-#cam{display:none;position:fixed;top:12px;right:12px;width:25vw;max-width:120px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:80}
+.cambox{display:none;position:fixed;top:10px;right:10px;flex-direction:column;align-items:center;border:2px solid #ffea00;padding:4px;border-radius:10px;background:#0a0a00;box-shadow:0 0 15px #ffea00;z-index:80}
+.cambox video{width:28vw;max-width:130px;border-radius:6px;transform:scaleX(-1)}
+.camtxt{font-size:10px;font-weight:bold;margin-top:3px;letter-spacing:1px}
 .scan{display:none;position:fixed;left:0;right:0;height:6px;background:#ffea00;box-shadow:0 0 25px #ffea00;z-index:85;animation:sc 1.4s linear infinite}
 @keyframes sc{0%{top:0}100%{top:100%}}
 .v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.12s}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.12s ease-out}
 @keyframes b{0%,93%,100%{height:30vw;max-height:220px}96%{height:2vw;max-height:12px}}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw;animation:none}
 .e.scared{transform:scale(0.6);animation:none}
@@ -38,8 +40,12 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <body>
 
 <div class="scan" id="scan"></div>
-<video id="cam" autoplay playsinline muted></video>
 <canvas id="cvs" width="16" height="12" style="display:none"></canvas>
+
+<div class="cambox" id="cbox">
+  <video id="cam" autoplay playsinline muted></video>
+  <div class="camtxt">OPTIC TRACKING</div>
+</div>
 
 <div class="v">
   <div class="e" id="e1"></div>
@@ -85,8 +91,10 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 
 <script>
 var strm = null;
-var look = null;
+var lookTmr = null;
+var reactTmr = null;
 var prev = null;
+var watchCount = 0;
 
 function setCol(c){
   p1.setAttribute("stroke", c); p2.setAttribute("stroke", c);
@@ -94,28 +102,37 @@ function setCol(c){
   a1.setAttribute("fill", c); a2.setAttribute("fill", c); a3.setAttribute("fill", c);
 }
 
-function camOn(){
+function lookWorld(){
+  if(strm){
+    analyzeFrame();
+    return;
+  }
   navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}}).then(function(s){
-    strm = s; cam.srcObject = s; cam.style.display = "block";
-    m(""); say("Слежу за тобой!", "");
+    strm = s;
+    cam.srcObject = s;
+    cbox.style.display = "flex";
+    m("");
+    watchCount = 0;
+    say("О, включаю визор! Показывай мультик или предмет, я буду следить!", "");
+    
     var ctx = cvs.getContext("2d");
-    clearInterval(look);
-    look = setInterval(function(){
+    clearInterval(lookTmr);
+    lookTmr = setInterval(function(){
       if(cam.readyState >= 2){
         ctx.drawImage(cam, 0, 0, 16, 12);
         var d = ctx.getImageData(0, 0, 16, 12).data;
         if(prev){
           var sx = 0, sy = 0, cnt = 0;
           for(var i = 0; i < 192; i++){
-            if(Math.abs(d[i*4] - prev[i*4]) > 30){
+            if(Math.abs(d[i*4] - prev[i*4]) > 28){
               sx += (15 - (i % 16));
               sy += Math.floor(i / 16);
               cnt++;
             }
           }
-          if(cnt > 3){
-            var dx = ((sx / cnt) - 8) * 4.5;
-            var dy = ((sy / cnt) - 6) * 3.5;
+          if(cnt > 2){
+            var dx = ((sx / cnt) - 8) * 5;
+            var dy = ((sy / cnt) - 6) * 4;
             e1.style.transform = "translate("+dx+"px,"+dy+"px)";
             e2.style.transform = "translate("+dx+"px,"+dy+"px)";
           }
@@ -123,14 +140,68 @@ function camOn(){
         prev = new Uint8ClampedArray(d);
       }
     }, 120);
-  }).catch(function(){ say("Дай разрешение на камеру!", "", "scared"); });
+
+    clearInterval(reactTmr);
+    reactTmr = setInterval(analyzeFrame, 7500);
+  }).catch(function(){
+    say("Не удалось открыть камеру, дай разрешение!", "", "scared");
+  });
 }
 
-function camOff(){
-  clearInterval(look);
+function analyzeFrame(){
+  if(!strm) return;
+  watchCount++;
+  var ctx = cvs.getContext("2d");
+  ctx.drawImage(cam, 0, 0, 16, 12);
+  var d = ctx.getImageData(0, 0, 16, 12).data;
+  var r = 0, g = 0, b = 0;
+  for(var i = 0; i < 192; i++){
+    r += d[i*4]; g += d[i*4+1]; b += d[i*4+2];
+  }
+  r = r / 192; g = g / 192; b = b / 192;
+  var bright = (r + g + b) / 3;
+  var res = "";
+
+  if(bright < 50){
+    res = "Ой, как темно! Прямо как в бункере на Коппер-9! Что там происходит?";
+  } else if(bright > 205){
+    res = "Ух ты, какая яркая вспышка на экране! Там что-то взорвалось или это спецэффект?";
+  } else if(r > g + 35 && r > b + 35){
+    res = "Вижу много красного! Это битва, лазеры или тревога? Очень круто!";
+  } else if(b > r + 25 && r > 60){
+    res = "Фиолетовое свечение! Это случайно не Абсолют Солвер или Узи?";
+  } else if(r > 130 && g > 120 && b < 85){
+    res = "О, жёлтый или золотистый цвет! Прямо как мои глаза! Мне нравится!";
+  } else {
+    var lines = [
+      "Ого, сколько движения! Я еле успеваю следить глазами!",
+      "Смотрю во все глаза! Выглядит супер интересно!",
+      "Хм, прикольная сцена! Интересно, что будет дальше!"
+    ];
+    res = lines[watchCount % lines.length];
+  }
+  say(res, "");
+}
+
+function stopCam(){
+  clearInterval(lookTmr);
+  clearInterval(reactTmr);
   if(strm){ strm.getTracks().forEach(function(t){t.stop();}); strm = null; }
-  cam.style.display = "none"; e1.style.transform = ""; e2.style.transform = ""; prev = null;
-  say("Больше не слежу.", "");
+  cbox.style.display = "none";
+  e1.style.transform = "";
+  e2.style.transform = "";
+  prev = null;
+  if(watchCount > 0){
+    var qs = [
+      "Было очень круто! Расскажи, что только что произошло в мультике? Кто победил?",
+      "Ого, столько всего мелькало на экране! А кто из персонажей там был и что они делали?",
+      "Мне очень понравилось смотреть! Объясни, пожалуйста, чем там всё закончилось?"
+    ];
+    say(qs[Math.floor(Math.random()*qs.length)], "", "happy");
+    watchCount = 0;
+  } else {
+    say("Закрываю визор!", "", "happy");
+  }
 }
 
 function m(id, cls){
@@ -159,60 +230,4 @@ function runGlitch(){
   setTimeout(function(){ m("xx"); }, 800);
   setTimeout(function(){ m("mx"); }, 1200);
   setTimeout(function(){ m("svbig"); }, 1600);
-  setTimeout(function(){ m("xx"); }, 2000);
-  setTimeout(function(){ m(""); }, 2400);
-  setTimeout(function(){ m("mx"); }, 2800);
-  setTimeout(function(){ say("Система остановлена!", "st"); }, 3300);
-  setTimeout(function(){ say("Эррор!", "er"); }, 4800);
-  setTimeout(function(){ say("Питание отключено.", "of"); }, 6400);
-}
-
-function runScan(){
-  m(""); scan.style.display = "block";
-  say("Запускаю сканирование объекта!", "");
-  setTimeout(function(){ scan.style.display = "none"; say("Сканирование завершено! Угрозы нет!", "", "happy"); }, 2800);
-}
-
-function playRPS(){
-  var arr = ["КАМЕНЬ", "НОЖНИЦЫ", "БУМАГА"];
-  var pick = arr[Math.floor(Math.random()*3)];
-  say("Раз, два, три!", "");
-  setTimeout(function(){ rps.innerText = pick; say(pick + "! А что у тебя?", "rps"); }, 1400);
-}
-
-function say(t, id, cls){
-  m(id, cls);
-  window.speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(t);
-  u.lang = "ru-RU"; u.pitch = 0.75;
-  window.speechSynthesis.speak(u);
-}
-
-function wiki(q){
-  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи/gi, "").trim();
-  if(!clean) clean = q;
-  var cb = "w" + Math.floor(Math.random()*9999);
-  var s = document.createElement("script");
-  window[cb] = function(d){
-    delete window[cb]; s.remove();
-    var arr = Array.isArray(d) ? d.pop() : null;
-    var txt = (Array.isArray(arr) && arr.length > 0) ? arr.shift() : "";
-    if(txt) say(txt.split(".").shift() + ".", "", "happy");
-    else say("Об этом в моей памяти дрона ничего нет!", "", "scared");
-  };
-  s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
-  document.body.appendChild(s);
-}
-
-function talk(){
-  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ alert("Нет микрофона"); return; }
-  var r = new R();
-  r.lang = "ru-RU";
-  r.onstart = function(){ btn.innerText = "Слушаю..."; };
-  r.onend = function(){ btn.innerText = "Говорить"; };
-  r.onresult = function(e){
-    var q = e.results.item(0).item(0).transcript.toLowerCase();
-    if(q.includes("отбой")) say("Отбой взлома! Системы очищены!", "", "happy");
-    else if(q.includes("взлом")||q.includes("хак")||q.includes("зараз")) say("Обнаружен взлом Абсолют Солвером Узи!", "svuzi");
   
