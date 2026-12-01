@@ -2,29 +2,20 @@
 <html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.key-btn{position:fixed;top:12px;left:12px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:10px 14px;border-radius:10px;font-size:18px;z-index:999}
+.kbtn{position:fixed;top:12px;left:12px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:10px 14px;border-radius:10px;font-size:18px;z-index:99}
 .v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
-.eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:look 7s infinite ease-in-out}
-@keyframes look{0%,40%,100%{transform:translate(0,0)}45%,55%{transform:translate(-14px,-6px)}65%,75%{transform:translate(14px,4px)}}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:0.25s}
+.eyes{display:flex;align-items:center;justify-content:center;gap:12vw;animation:lk 6s infinite}
+@keyframes lk{0%,45%,100%{transform:translate(0,0)}55%,65%{transform:translate(-12px,-5px)}75%,85%{transform:translate(12px,4px)}}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
-.eyes.talk .e{animation:talkb 0.45s infinite alternate}
-@keyframes talkb{0%{transform:scaleY(1)}100%{transform:scaleY(0.88)}}
 .eyes.happy .e{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
-.eyes.scared{animation:sh 0.12s infinite}
 .eyes.scared .e{transform:scale(0.6,0.7);animation:none}
-@keyframes sh{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,3px)}}
-.eyes.confused{animation:none;transform:rotate(-6deg)}
 .eyes.confused #e1{transform:scale(1.18);animation:none}
-.eyes.confused #e2{transform:scale(0.65,0.55);animation:none}
+.eyes.confused #e2{transform:scale(0.6,0.5);animation:none}
 .eyes.overheat .e{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
-.glitch{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85;z-index:20}
-.dog-box{display:none;flex-direction:column;align-items:center;border:4px solid #ffea00;padding:10px;background:#0a0a00;box-shadow:0 0 35px #ffea00;border-radius:12px;max-width:75vw}
-.dog-box img{width:55vw;max-width:260px;height:auto;border-radius:8px;border:2px solid #ffea00}
-.dog-box span{margin-top:8px;font-size:14px;font-weight:bold}
-.sweat,.heat-txt{display:none;position:absolute;font-weight:bold}
-.sweat{top:22%;right:20%;font-size:7vw}
-.heat-txt{bottom:10%;color:#ff2a2a;font-size:6vw}
+.gl{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85}
+.dog{display:none;flex-direction:column;align-items:center;border:3px solid #ffea00;padding:10px;background:#000;border-radius:12px}
+.dog img{width:50vw;max-width:240px;border-radius:8px}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
 .x{font-size:30vw;text-shadow:0 0 40px #ffea00}
 .er,.st{color:#ff2a2a;font-size:8vw;text-align:center;text-shadow:0 0 25px #ff2a2a}
@@ -32,22 +23,19 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;z-index:999}
+#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;z-index:99}
 </style></head><body>
 
-<button class="key-btn" onclick="setKey()">🔑</button>
+<button class="kbtn" id="kbtn">🔑</button>
 
 <div class="v">
-  <div class="glitch" id="gl"></div>
+  <div class="gl" id="gl"></div>
   <div class="eyes" id="eyes">
     <div class="e" id="e1"></div>
     <div class="e" id="e2"></div>
   </div>
-  <div class="sweat" id="sw">💦</div>
-  <div class="heat-txt" id="ht">🔥 OVERHEAT: NEED OIL</div>
-  <div class="dog-box" id="dog">
+  <div class="dog" id="dog">
     <img src="https://unsplash.com" alt="Dog">
-    <span>📂 GOLDEN_RETRIEVER.JPG</span>
   </div>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
@@ -64,34 +52,24 @@ body.hot{background:#220000}
   <div class="sm" id="sm">SLEEP MODE</div>
   <div class="st" id="st">⛔ SYSTEM STOPPED</div>
 </div>
-<button id="btn" onclick="talk()">🎤 Говорить</button>
+
+<button id="btn">🎤 Говорить</button>
 
 <script>
 var KEY = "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";
-var idleTimer = null;
-var isBusy = false;
-
-function setKey(){
-  var k = prompt("Вставь API ключ:", KEY);
-  if(k && k.length > 10){
-    KEY = k.trim();
-    say("Ключ обновлён!", "happy");
-  }
-}
+var tmr = null;
+var busy = false;
 
 function m(t){
   eyes.className = "eyes";
   document.body.className = "";
-  sw.style.display = "none";
-  ht.style.display = "none";
   dog.style.display = "none";
   gl.style.display = "none";
-  var isEyes = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="confused"||t=="overheat");
-  eyes.style.display = isEyes ? "flex" : "none";
+  var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="confused"||t=="overheat");
+  eyes.style.display = show ? "flex" : "none";
   e2.style.display = (t=="v") ? "none" : "block";
   if(t=="happy"||t=="scared"||t=="confused"||t=="overheat") eyes.classList.add(t);
-  if(t=="scared") sw.style.display = "block";
-  if(t=="overheat"){ ht.style.display = "block"; document.body.className = "hot"; }
+  if(t=="overheat") document.body.className = "hot";
   if(t=="dog") dog.style.display = "flex";
   sv.style.display = t=="v"?"block":"none";
   mx.style.display = t=="x"?"block":"none";
@@ -100,107 +78,98 @@ function m(t){
   st.style.display = t=="t"?"block":"none";
 }
 
-function resetIdle(){
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(function(){
-    if(!isBusy && eyes.style.display !== "none"){
-      var checks = [
-        "Эй, ты ещё на месте? Я тут жду твоих команд!",
-        "Приём-приём! Ты там не уснул? Давай о чём-нибудь поболтаем!",
-        "Ты всё ещё тут? Хочешь, расскажу что-нибудь интересное или порисуем?"
-      ];
-      var msg = checks[Math.floor(Math.random() * checks.length)];
-      say(msg, "confused");
+function idle(){
+  clearTimeout(tmr);
+  tmr = setTimeout(function(){
+    if(!busy && eyes.style.display !== "none"){
+      say("Эй, ты ещё на месте? Я тут жду твоих команд!", "confused");
     }
-    resetIdle();
+    idle();
   }, 25000);
 }
 
 function say(t, emo){
-  isBusy = true;
+  busy = true;
   if(emo) m(emo);
-  eyes.classList.add("talk");
   try{
-    window.speechSynthesis.cancel();
+    speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(t);
     u.lang = "ru-RU";
-    var v = window.speechSynthesis.getVoices().filter(function(x){return x.lang.indexOf("ru")>-1;});
-    var male = v.find(function(x){return /dmitry|pavel|maxim|yuri|male|муж/i.test(x.name);});
-    if(male){u.voice=male;u.pitch=1.1;}else{u.pitch=0.65;}
+    u.pitch = 0.65;
     u.rate = 1.1;
     u.onend = function(){
-      isBusy = false;
-      eyes.classList.remove("talk");
-      if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog") setTimeout(function(){m("n");},1500);
-      resetIdle();
+      busy = false;
+      if(emo=="happy"||emo=="scared"||emo=="confused"||emo=="dog") setTimeout(function(){m("n");},1200);
+      idle();
     };
-    window.speechSynthesis.speak(u);
+    speechSynthesis.speak(u);
   }catch(e){
-    isBusy = false;
-    eyes.classList.remove("talk");
-    resetIdle();
+    busy = false;
+    idle();
   }
 }
 
-function askBrain(q){
+function ask(q){
   m("confused");
-  var xhr = new XMLHttpRequest();
-  xhr.open("POST", "https://groq.com", true);
-  xhr.setRequestHeader("Content-Type", "application/json");
-  xhr.setRequestHeader("Authorization", "Bearer " + KEY);
-  xhr.onreadystatechange = function(){
-    if(xhr.readyState === 4){
-      if(xhr.status === 200){
-        var d = JSON.parse(xhr.responseText);
-        var ans = d.choices.shift().message.content;
-        var emo = "n";
-        if(ans.indexOf("HAPPY")>-1) emo = "happy";
-        else if(ans.indexOf("SCARED")>-1) emo = "scared";
-        else if(ans.indexOf("CONFUSED")>-1) emo = "confused";
-        else if(ans.indexOf("DOG")>-1) emo = "dog";
-        ans = ans.replace(/HAPPY|SCARED|CONFUSED|DOG|NORMAL/g, "").trim();
-        say(ans, emo);
-      } else {
-        say("Ошибка связи с сервером: " + xhr.status, "scared");
-      }
+  var x = new XMLHttpRequest();
+  x.open("POST", "https://groq.com", true);
+  x.setRequestHeader("Content-Type", "application/json");
+  x.setRequestHeader("Authorization", "Bearer " + KEY);
+  x.onload = function(){
+    if(x.status === 200){
+      var d = JSON.parse(x.responseText);
+      var ans = d.choices.shift().message.content;
+      var emo = "n";
+      if(ans.indexOf("HAPPY")>-1) emo = "happy";
+      else if(ans.indexOf("SCARED")>-1) emo = "scared";
+      else if(ans.indexOf("CONFUSED")>-1) emo = "confused";
+      else if(ans.indexOf("DOG")>-1) emo = "dog";
+      ans = ans.replace(/HAPPY|SCARED|CONFUSED|DOG|NORMAL/g, "").trim();
+      say(ans, emo);
+    } else {
+      say("Ошибка сервера: " + x.status, "scared");
     }
   };
-  xhr.send(JSON.stringify({
+  x.onerror = function(){ say("Нет связи с сервером!", "scared"); };
+  x.send(JSON.stringify({
     model: "llama-3.3-70b-versatile",
     messages: [
-      {
-        role: "system",
-        content: "Ты — дрон-демонтажник Эн (N) из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, и в конце иногда задавай встречный вопрос пользователю. В самом начале ответа напиши одно слово эмоции: HAPPY, SCARED, CONFUSED, DOG или NORMAL."
-      },
+      {role: "system", content: "Ты — дрон Эн (N) из Дронов-убийц. Отвечай коротко (1-2 предложения), по-дружески, на русском, без смайликов, иногда задавай встречный вопрос. В начале ответа пиши одно слово: HAPPY, SCARED, CONFUSED, DOG или NORMAL."},
       {role: "user", content: q}
     ]
   }));
 }
 
-function talk(){
-  resetIdle();
-  var R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R){btn.innerText="Не поддерживается";return;}
-  var r=new R();r.lang="ru-RU";
-  r.onstart=function(){isBusy=true;btn.style.background="#ff2a2a";btn.style.color="#fff";btn.innerText="🔴 Слушаю...";};
-  r.onend=function(){isBusy=false;btn.style.background="#111";btn.style.color="#ffea00";btn.innerText="🎤 Говорить";};
-  r.onerror=function(e){isBusy=false;btn.innerText="Ошибка: "+e.error;};
-  r.onresult=function(e){
-    var q=e.results.item(0).item(0).transcript.toLowerCase();
-    btn.innerText="Услышал: "+q;
-    setTimeout(function(){btn.innerText="🎤 Говорить";},2000);
-    cmd(q);
+kbtn.onclick = function(){
+  var k = prompt("Вставь ключ Groq:", KEY);
+  if(k && k.length > 10){ KEY = k.trim(); say("Ключ сохранён!", "happy"); }
+};
+
+btn.onclick = function(){
+  idle();
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!R){ btn.innerText = "Нет микрофона"; return; }
+  var r = new R();
+  r.lang = "ru-RU";
+  r.onstart = function(){ busy = true; btn.style.background = "#ff2a2a"; btn.innerText = "🔴 Слушаю..."; };
+  r.onend = function(){ busy = false; btn.style.background = "#111"; btn.innerText = "🎤 Говорить"; };
+  r.onresult = function(e){
+    var q = e.results.item(0).item(0).transcript.toLowerCase();
+    btn.innerText = q;
+    setTimeout(function(){ btn.innerText = "🎤 Говорить"; }, 2000);
+    if(q.includes("уби")||q.includes("атак")||q.includes("икс")){ gl.style.display="block"; setTimeout(function(){m("x");say("Боевой режим!");},400); }
+    else if(q.includes("error")||q.includes("эррор")||q.includes("ошиб")){ m("e"); say("Критическая ошибка!"); }
+    else if(q.includes("sleep")||q.includes("слип")||q.includes("сон")){ m("s"); say("Спящий режим."); }
+    else if(q.includes("solv")||q.includes("солв")||q.includes("абсол")){ m("v"); say("Абсолют Солвер!"); }
+    else if(q.includes("стоп")||q.includes("stop")||q.includes("выкл")){ m("t"); say("Система остановлена."); }
+    else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
+    else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
+    else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
+    else if(q.includes("узи")||q.includes("оуси")){ say("Узи — моя лучшая подруга!", "happy"); }
+    else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
+    else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
+    else { ask(q); }
   };
   r.start();
-}
-
-function cmd(q){
-  if(q.includes("уби")||q.includes("атак")||q.includes("икс")){
-    gl.style.display="block";
-    setTimeout(function(){m("x");say("Боевой режим активирован!");},450);
-  }
-  else if(q.includes("error")||q.includes("эррор")||q.includes("ерор")||q.includes("ошиб")){m("e");say("Критическая ошибка!");}
-  else if(q.includes("sleep")||q.includes("слип")||q.includes("сп")||q.includes("сон")){m("s");say("Перехожу в спящий режим.");}
-  else if(q.includes("solv")||q.includes("солв")||q.includes("салв")||q.includes("сольв")||q.includes("золв")||q.includes("абсол")||q.includes("треуг")){m("v");say("Абсолют Солвер запущен!");}
-  else if(q.includes("стоп")||q.includes("stop")||q.includes("останов")||q.includes("выкл")){m("t");say("Система остановлена.");}
-  
+};
+</script></body></html>
