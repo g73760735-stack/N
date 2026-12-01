@@ -4,44 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-#cam{display:none;position:fixed;top:12px;right:12px;width:25vw;max-width:120px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1)}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.2s}
-@keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
+body.hack{background:#160024;color:#d500ff}
+#cam{display:none;position:fixed;top:12px;right:12px;width:25vw;max-width:120px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:80}
+.scan{display:none;position:fixed;left:0;right:0;height:6px;background:#ffea00;box-shadow:0 0 25px #ffea00,0 0 50px #ffea00;z-index:85;animation:sc 1.4s linear infinite}
+@keyframes sc{0%{top:0}100%{top:100%}}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.12s ease-out}
+@keyframes b{0%,93%,100%{height:30vw;max-height:220px}96%{height:2vw;max-height:12px}}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw;animation:none}
 .e.scared{transform:scale(0.6);animation:none}
-.t{display:none;font-size:11vw;font-weight:bold;text-align:center}
+.e.low{height:7vw;max-height:50px;opacity:0.45;box-shadow:0 0 10px #ffea00;animation:none}
+.t{display:none;font-size:10vw;font-weight:bold;text-align:center}
 #mx{font-size:30vw;text-shadow:0 0 40px #ffea00}
 #xx{font-size:22vw;letter-spacing:10vw;text-shadow:0 0 40px #ffea00}
+#rps{font-size:24vw;text-shadow:0 0 35px #ffea00}
 #st{color:#ff2a2a;text-shadow:0 0 25px #ff2a2a}
 #of{color:#555;border:3px solid #444;padding:15px 35px;letter-spacing:6px}
+.batbox{display:none;flex-direction:column;align-items:center;gap:15px}
+.battxt{color:#ff2a2a;border:3px solid #ff2a2a;padding:10px 20px;font-size:6vw;font-weight:bold;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:0.2}}
 .erbox{display:none;flex-direction:column;align-items:center;justify-content:center}
 .erbox svg{width:46vw;height:46vw;max-width:250px;max-height:250px;filter:drop-shadow(0 0 25px #ff2a2a)}
 .ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;text-shadow:0 0 25px #ff2a2a;margin-top:8px;letter-spacing:4px}
 .sv{display:none;width:28vw;height:28vw;max-width:190px;max-height:190px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 .sv.big{width:65vw;height:65vw;max-width:360px;max-height:360px;animation:sp 1.5s linear infinite}
+.sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;filter:drop-shadow(0 0 35px #d500ff);animation:uziblink 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px}
+@keyframes uziblink{0%,45%{opacity:1;transform:scale(1)}50%,95%{opacity:0;transform:scale(0.95)}100%{opacity:1;transform:scale(1)}}
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px;z-index:99}
 </style>
 </head>
 <body>
 
+<div class="scan" id="scan"></div>
 <video id="cam" autoplay playsinline muted></video>
+<canvas id="cvs" width="16" height="12" style="display:none"></canvas>
 
 <div class="v">
   <div class="e" id="e1"></div>
   <div class="e" id="e2"></div>
+  
+  <div class="batbox" id="bat">
+    <div style="display:flex;gap:12vw">
+      <div class="e low"></div>
+      <div class="e low"></div>
+    </div>
+    <div class="battxt">🪫 LOW BATTERY: 5%</div>
+  </div>
+
   <svg class="sv" id="sv" viewBox="0 0 100 100">
-    <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
-    <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-    <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
+    <polygon id="p1" points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon id="p2" points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
+    <line id="l1" x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon id="a1" points="50,3 44,12 56,12" fill="#ffea00"/>
+    <line id="l2" x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon id="a2" points="92,75 81,75 87,65" fill="#ffea00"/>
+    <line id="l3" x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon id="a3" points="8,75 19,75 13,65" fill="#ffea00"/>
   </svg>
+
   <div class="erbox" id="er">
     <svg viewBox="0 0 100 100">
       <polygon points="50,10 92,86 8,86" fill="none" stroke="#ff2a2a" stroke-width="7" stroke-linejoin="round"/>
@@ -50,8 +72,10 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
     </svg>
     <div class="ertxt">ERROR</div>
   </div>
+
   <div class="t" id="mx">X</div>
   <div class="t" id="xx">XX</div>
+  <div class="t" id="rps">✊</div>
   <div class="t" id="sm">SLEEP MODE</div>
   <div class="t" id="st">⛔ SYSTEM STOPPED</div>
   <div class="t" id="of">OFF</div>
@@ -62,6 +86,18 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <script>
 var strm = null;
 var look = null;
+var prev = null;
+
+function setSolverColor(c){
+  p1.setAttribute("stroke", c);
+  p2.setAttribute("stroke", c);
+  l1.setAttribute("stroke", c);
+  l2.setAttribute("stroke", c);
+  l3.setAttribute("stroke", c);
+  a1.setAttribute("fill", c);
+  a2.setAttribute("fill", c);
+  a3.setAttribute("fill", c);
+}
 
 function camOn(){
   navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}}).then(function(s){
@@ -70,13 +106,31 @@ function camOn(){
     cam.style.display = "block";
     m("");
     say("Слежу за тобой!", "");
+    var ctx = cvs.getContext("2d");
     clearInterval(look);
     look = setInterval(function(){
-      var x = Math.floor(Math.random()*24)-12;
-      var y = Math.floor(Math.random()*16)-8;
-      e1.style.transform = "translate("+x+"px,"+y+"px)";
-      e2.style.transform = "translate("+x+"px,"+y+"px)";
-    }, 800);
+      if(cam.readyState >= 2){
+        ctx.drawImage(cam, 0, 0, 16, 12);
+        var d = ctx.getImageData(0, 0, 16, 12).data;
+        if(prev){
+          var sx = 0, sy = 0, cnt = 0;
+          for(var i = 0; i < 192; i++){
+            if(Math.abs(d[i*4] - prev[i*4]) > 30){
+              sx += (15 - (i % 16));
+              sy += Math.floor(i / 16);
+              cnt++;
+            }
+          }
+          if(cnt > 3){
+            var dx = ((sx / cnt) - 8) * 4.5;
+            var dy = ((sy / cnt) - 6) * 3.5;
+            e1.style.transform = "translate("+dx+"px,"+dy+"px)";
+            e2.style.transform = "translate("+dx+"px,"+dy+"px)";
+          }
+        }
+        prev = new Uint8ClampedArray(d);
+      }
+    }, 120);
   }).catch(function(){
     say("Дай разрешение на камеру!", "", "scared");
   });
@@ -88,19 +142,30 @@ function camOff(){
   cam.style.display = "none";
   e1.style.transform = "";
   e2.style.transform = "";
+  prev = null;
   say("Больше не слежу.", "");
 }
 
 function m(id, cls){
+  document.body.className = "";
+  scan.style.display = "none";
+  setSolverColor("#ffea00");
   e1.style.display = id ? "none" : "block";
   e2.style.display = id ? "none" : "block";
   e1.className = "e " + (cls || "");
   e2.className = "e " + (cls || "");
   sv.className = "sv";
+  bat.style.display = id=="bat" ? "flex" : "none";
   mx.style.display = id=="mx" ? "block" : "none";
   xx.style.display = id=="xx" ? "block" : "none";
-  sv.style.display = (id=="sv"||id=="svbig") ? "block" : "none";
+  rps.style.display = id=="rps" ? "block" : "none";
+  sv.style.display = (id=="sv"||id=="svbig"||id=="svuzi") ? "block" : "none";
   if(id=="svbig") sv.className = "sv big";
+  if(id=="svuzi"){
+    sv.className = "sv uzi";
+    setSolverColor("#d500ff");
+    document.body.className = "hack";
+  }
   er.style.display = id=="er" ? "flex" : "none";
   sm.style.display = id=="sm" ? "block" : "none";
   st.style.display = id=="st" ? "block" : "none";
@@ -118,6 +183,31 @@ function runGlitch(){
   setTimeout(function(){ m("mx"); }, 2800);
   setTimeout(function(){ say("Система остановлена!", "st"); }, 3300);
   setTimeout(function(){ say("Эррор!", "er"); }, 4800);
+  setTimeout(function(){ say("Питание отключено.", "of"); }, 6400);
+}
+
+function runScan(){
+  m("");
+  scan.style.display = "block";
+  say("Запускаю сканирование объекта!", "");
+  setTimeout(function(){
+    scan.style.display = "none";
+    say("Сканирование завершено! Угрозы нет, это мой лучший друг!", "", "happy");
+  }, 2800);
+}
+
+function playRPS(){
+  var items = [
+    {icon: "✊", name: "Камень!"},
+    {icon: "✌️", name: "Ножницы!"},
+    {icon: "✋", name: "Бумага!"}
+  ];
+  var pick = items[Math.floor(Math.random()*3)];
+  say("Раз, два, три!", "");
+  setTimeout(function(){
+    rps.innerText = pick.icon;
+    say(pick.name + " А что у тебя?", "rps");
+  }, 1400);
 }
 
 function say(t, id, cls){
@@ -154,33 +244,4 @@ function talk(){
   r.onstart = function(){ btn.innerText = "🔴 Слушаю..."; };
   r.onend = function(){ btn.innerText = "🎤 Говорить"; };
   r.onresult = function(e){
-    var q = e.results.item(0).item(0).transcript.toLowerCase();
-    if(q.includes("не следи")||q.includes("выключи камер")||q.includes("не смотри")) camOff();
-    else if(q.includes("следи")||q.includes("камер")||q.includes("посмотри")) camOn();
-    else if(q.includes("глюк")||q.includes("сбой")) runGlitch();
-    else if(q.includes("выключи")||q.includes("офф")||q.includes("off")) say("Питание отключено.", "of");
-    else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
-    else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг")) say("Абсолют Солвер запущен!", "sv");
-    else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
-    else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
-    else if(q.includes("стоп")||q.includes("останов")) say("Система остановлена.", "st");
-    else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи")) say("Я снова в норме!", "", "happy");
-    else if(q.includes("узи")) say("Узи — моя лучшая подруга!", "", "happy");
-    else if(q.includes("джей")) say("Ой, только не Джей!", "", "scared");
-    else if(q.includes("син")) say("Син... у меня сбоит память!", "", "scared");
-    else if(q.includes("ви")) say("Ви классная, хоть и любит всё крушить!", "", "happy");
-    else if(q.includes("лиз")) say("Лиззи — самая популярная девчонка в школе!", "");
-    else if(q.includes("тесс")) say("Тесса спасла нас в особняке Эллиотов, она была очень доброй!", "", "happy");
-    else if(q.includes("долл")) say("Долл опасна, у неё тоже есть Абсолют Солвер!", "", "scared");
-    else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
-    else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
-    else if(q.includes("оружи")||q.includes("умеешь")) say("У меня есть лезвия, пулемёты, ракеты и лазеры!", "", "happy");
-    else if(q.includes("привет")) say("Привет! Я дрон Эн!", "", "happy");
-    else if(q.includes("как дела")) say("У меня всё супер!", "", "happy");
-    else wiki(q);
-  };
-  r.start();
-}
-</script>
-</body>
-</html>
+  
