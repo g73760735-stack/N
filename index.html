@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#cam{display:none;position:fixed;top:12px;right:12px;width:25vw;max-width:120px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1)}
 .v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.2s}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .e.scared{transform:scale(0.6)}
 .t{display:none;font-size:12vw;font-weight:bold;text-align:center}
@@ -16,6 +17,8 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 </style>
 </head>
 <body>
+
+<video id="cam" autoplay playsinline muted></video>
 
 <div class="v">
   <div class="e" id="e1"></div>
@@ -30,6 +33,36 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
+var strm = null;
+var look = null;
+
+function camOn(){
+  navigator.mediaDevices.getUserMedia({video: {facingMode: "user"}}).then(function(s){
+    strm = s;
+    cam.srcObject = s;
+    cam.style.display = "block";
+    say("Оптические сенсоры включены! Я слежу за тобой!", "", "happy");
+    clearInterval(look);
+    look = setInterval(function(){
+      var x = Math.floor(Math.random()*24)-12;
+      var y = Math.floor(Math.random()*16)-8;
+      e1.style.transform = "translate("+x+"px,"+y+"px)";
+      e2.style.transform = "translate("+x+"px,"+y+"px)";
+    }, 800);
+  }).catch(function(){
+    say("Не удалось включить камеру, дай разрешение!", "", "scared");
+  });
+}
+
+function camOff(){
+  clearInterval(look);
+  if(strm){ strm.getTracks().forEach(function(t){t.stop();}); strm = null; }
+  cam.style.display = "none";
+  e1.style.transform = "";
+  e2.style.transform = "";
+  say("Камера отключена.", "");
+}
+
 function m(id, cls){
   e1.style.display = id ? "none" : "block";
   e2.style.display = id ? "none" : "block";
@@ -60,7 +93,9 @@ function talk(){
   r.onend = function(){ btn.innerText = "🎤 Говорить"; };
   r.onresult = function(e){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
-    if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
+    if(q.includes("выключи камер")||q.includes("не смотри")) camOff();
+    else if(q.includes("камер")||q.includes("следи")||q.includes("посмотри")) camOn();
+    else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
     else if(q.includes("солв")||q.includes("абсол")) say("Абсолют Солвер запущен!", "sv");
     else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
     else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
@@ -70,6 +105,7 @@ function talk(){
     else if(q.includes("джей")) say("Ой, только не Джей!", "", "scared");
     else if(q.includes("син")) say("Син... у меня сбоит память!", "", "scared");
     else if(q.includes("ви")) say("Ви классная, хоть и любит всё крушить!", "", "happy");
+    else if(q.includes("лиз")) say("Лиззи — самая популярная девчонка в школе!", "");
     else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
     else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
     else if(q.includes("привет")) say("Привет! Я дрон Эн!", "", "happy");
