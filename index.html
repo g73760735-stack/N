@@ -6,7 +6,7 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hot{background:#220000}
-.kbtn{position:fixed;top:15px;left:15px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:12px 16px;border-radius:10px;font-size:20px}
+.kbtn{position:fixed;top:15px;left:15px;background:#111;border:2px solid #ffea00;color:#ffea00;padding:12px 16px;border-radius:10px;font-size:20px;z-index:99}
 .v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
@@ -22,7 +22,7 @@ body.hot{background:#220000}
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold}
+#btn{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;z-index:99}
 </style>
 </head>
 <body>
@@ -150,7 +150,7 @@ function ask(q){
     if(x.status === 200){
       try {
         var d = JSON.parse(x.responseText);
-        var ans = d.choices.pop().message.content;
+        var ans = d.choices.at(0).message.content;
         var emo = "n";
         if(ans.includes("HAPPY")) emo = "happy";
         else if(ans.includes("SCARED")) emo = "scared";
@@ -196,7 +196,7 @@ function cmd(q){
   else if(q.includes("обыч")||q.includes("норм")||q.includes("верн")||q.includes("вкл")){ m("n"); say("Системы в норме!", "happy"); }
   else if(q.includes("собак")||q.includes("ретривер")||q.includes("пёс")){ say("Обожаю золотистых ретриверов!", "dog"); }
   else if(q.includes("перегрев")||q.includes("масло")){ m("overheat"); say("Срочно нужно машинное масло!"); }
-  else if(q.includes("узи")||q.includes("оуси")){ say("Узи моя лучшая подруга!", "happy"); }
+  else if(q.includes("узи")||q.includes("оуси")){ say("Узи моя лучшая подруга! А как проходит твой день?", "happy"); }
   else if(q.includes("джей")){ say("Ой, только не Джей!", "scared"); }
   else if(q.includes("син")||q.includes("сим")){ say("Син... у меня сбоит система!", "scared"); }
   else { ask(q); }
