@@ -22,11 +22,15 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
-var KEY = "";
+var KEY = localStorage.getItem("n_key") || "";
 
 function setKey(){
-  var k = prompt("Вставь ключ:");
-  if(k){ KEY = k.trim(); speak("Ключ принят!"); }
+  var k = prompt("Вставь ключ:", KEY);
+  if(k){ 
+    KEY = k.trim(); 
+    localStorage.setItem("n_key", KEY);
+    speak("Ключ сохранён навсегда!"); 
+  }
 }
 
 function speak(text){
