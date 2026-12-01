@@ -6,9 +6,8 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hack{background:#160024;color:#d500ff}
-.cambox{display:none;position:fixed;top:10px;right:10px;border:2px solid #ffea00;padding:4px;border-radius:10px;background:#000;z-index:80}
-.cambox video{width:28vw;max-width:130px;border-radius:6px;transform:scaleX(-1)}
-.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw}
+#cam{display:none;position:fixed;top:10px;right:10px;width:28vw;max-width:130px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:50}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .e.scared{transform:scale(0.6)}
@@ -21,12 +20,12 @@ body.hack{background:#160024;color:#d500ff}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
 @keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px;z-index:99}
+#btn{position:relative;z-index:9999;background:#111;color:#ffea00;border:3px solid #ffea00;padding:20px 42px;border-radius:14px;font-size:22px;font-weight:bold}
 </style>
 </head>
 <body>
 
-<div class="cambox" id="cbox"><video id="cam" autoplay playsinline muted></video></div>
+<video id="cam" autoplay playsinline muted></video>
 
 <div class="v">
   <div class="e" id="e1"></div>
@@ -71,7 +70,7 @@ function setCol(c){
 function lookWorld(){
   if(strm) return;
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
-    strm = s; cam.srcObject = s; cbox.style.display = "block"; m(""); cnt = 0;
+    strm = s; cam.srcObject = s; cam.style.display = "block"; m(""); cnt = 0;
     say("Включаю визор! Показывай, я смотрю!", "");
     clearInterval(look);
     look = setInterval(function(){
@@ -91,9 +90,9 @@ function lookWorld(){
 function stopCam(){
   clearInterval(look); clearInterval(react);
   if(strm){ strm.getTracks().forEach(function(t){t.stop();}); strm = null; }
-  cbox.style.display = "none"; e1.style.transform = ""; e2.style.transform = "";
+  cam.style.display = "none"; e1.style.transform = ""; e2.style.transform = "";
   if(cnt > 0){
-    say("Было очень круто! Расскажи, что там произошло и кто был в мультике?", "", "happy");
+    say("Было очень круто! Расскажи, что только что произошло и кто был в мультике?", "", "happy");
     cnt = 0;
   } else {
     say("Закрываю визор!", "", "happy");
