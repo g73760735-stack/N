@@ -4,15 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 #cam{display:none;position:fixed;top:12px;right:12px;width:25vw;max-width:120px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1)}
-.v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.2s}
-.e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
-.e.scared{transform:scale(0.6)}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite;transition:transform 0.2s}
+@keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
+.e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw;animation:none}
+.e.scared{transform:scale(0.6);animation:none}
+.e.surreal{animation:sur 0.6s infinite alternate}
+@keyframes sur{0%{border-radius:10% 80% 20% 70%;transform:scale(1.2,0.5) rotate(-15deg);filter:hue-rotate(0deg)}50%{border-radius:70% 10% 80% 20%;transform:scale(0.5,1.4) rotate(20deg);filter:hue-rotate(140deg)}100%{border-radius:50%;transform:scale(1.3,1.1) rotate(-10deg);filter:hue-rotate(280deg)}}
 .t{display:none;font-size:12vw;font-weight:bold;text-align:center}
-#mx{font-size:30vw}
-#er,#st{color:#ff2a2a}
+#mx{font-size:30vw;text-shadow:0 0 40px #ffea00}
+#er,#st{color:#ff2a2a;text-shadow:0 0 25px #ff2a2a}
+.sv{display:none;width:28vw;height:28vw;max-width:190px;max-height:190px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
+@keyframes sp{100%{transform:rotate(360deg)}}
 button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px}
 </style>
 </head>
@@ -23,8 +28,17 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <div class="v">
   <div class="e" id="e1"></div>
   <div class="e" id="e2"></div>
+  <svg class="sv" id="sv" viewBox="0 0 100 100">
+    <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
+    <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
+    <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
+    <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
+    <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
+  </svg>
   <div class="t" id="mx">X</div>
-  <div class="t" id="sv">▲ SOLVER</div>
   <div class="t" id="er">⚠ ERROR</div>
   <div class="t" id="sm">SLEEP MODE</div>
   <div class="t" id="st">⛔ STOPPED</div>
@@ -84,6 +98,23 @@ function say(t, id, cls){
   window.speechSynthesis.speak(u);
 }
 
+function wiki(q){
+  var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи/gi, "").trim();
+  if(!clean) clean = q;
+  var cb = "w" + Math.floor(Math.random()*9999);
+  var s = document.createElement("script");
+  window[cb] = function(d){
+    delete window[cb];
+    s.remove();
+    var arr = Array.isArray(d) ? d.pop() : null;
+    var txt = (Array.isArray(arr) && arr.length > 0) ? arr.shift() : "";
+    if(txt) say(txt.split(".").shift() + ".", "", "happy");
+    else say("Хм, об этом в моей памяти дрона ничего нет!", "", "scared");
+  };
+  s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
+  document.body.appendChild(s);
+}
+
 function talk(){
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!R){ alert("Нет микрофона"); return; }
@@ -95,8 +126,9 @@ function talk(){
     var q = e.results.item(0).item(0).transcript.toLowerCase();
     if(q.includes("выключи камер")||q.includes("не смотри")) camOff();
     else if(q.includes("камер")||q.includes("следи")||q.includes("посмотри")) camOn();
+    else if(q.includes("сюр")||q.includes("глюк")||q.includes("безум")||q.includes("странн")) say("Внимание! Сюрреалистичный сбой оптики!", "", "surreal");
     else if(q.includes("икс")||q.includes("атак")||q.includes("уби")) say("Боевой режим!", "mx");
-    else if(q.includes("солв")||q.includes("абсол")) say("Абсолют Солвер запущен!", "sv");
+    else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг")) say("Абсолют Солвер запущен!", "sv");
     else if(q.includes("ошиб")||q.includes("эррор")) say("Критическая ошибка!", "er");
     else if(q.includes("сон")||q.includes("спи")||q.includes("слип")) say("Спящий режим.", "sm");
     else if(q.includes("стоп")||q.includes("выкл")) say("Система остановлена.", "st");
@@ -106,10 +138,14 @@ function talk(){
     else if(q.includes("син")) say("Син... у меня сбоит память!", "", "scared");
     else if(q.includes("ви")) say("Ви классная, хоть и любит всё крушить!", "", "happy");
     else if(q.includes("лиз")) say("Лиззи — самая популярная девчонка в школе!", "");
+    else if(q.includes("тесс")) say("Тесса спасла нас в особняке Эллиотов, она была очень доброй!", "", "happy");
+    else if(q.includes("долл")) say("Долл опасна, у неё тоже есть Абсолют Солвер!", "", "scared");
     else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
     else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
+    else if(q.includes("оружи")||q.includes("умеешь")) say("У меня есть лезвия, пулемёты, ракеты и лазеры!", "", "happy");
     else if(q.includes("привет")) say("Привет! Я дрон Эн!", "", "happy");
-    else say("Не понял команду, повтори!", "", "scared");
+    else if(q.includes("как дела")) say("У меня всё супер!", "", "happy");
+    else wiki(q);
   };
   r.start();
 }
