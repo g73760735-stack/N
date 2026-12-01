@@ -17,8 +17,8 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;di
 #st{color:#ff2a2a;text-shadow:0 0 25px #ff2a2a}
 #of{color:#555;border:3px solid #444;padding:15px 35px;letter-spacing:6px}
 .erbox{display:none;flex-direction:column;align-items:center;justify-content:center}
-.erbox svg{width:46vw;height:46vw;max-width:260px;max-height:260px;filter:drop-shadow(0 0 25px #ffea00)}
-.ertxt{color:#ff2a2a;font-size:9vw;font-weight:bold;text-shadow:0 0 25px #ff2a2a;margin-top:10px}
+.erbox svg{width:46vw;height:46vw;max-width:250px;max-height:250px;filter:drop-shadow(0 0 25px #ff2a2a)}
+.ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;text-shadow:0 0 25px #ff2a2a;margin-top:8px;letter-spacing:4px}
 .sv{display:none;width:28vw;height:28vw;max-width:190px;max-height:190px;animation:sp 6s linear infinite;filter:drop-shadow(0 0 20px #ffea00)}
 .sv.big{width:65vw;height:65vw;max-width:360px;max-height:360px;animation:sp 1.5s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
@@ -44,16 +44,11 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
   </svg>
   <div class="erbox" id="er">
     <svg viewBox="0 0 100 100">
-      <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
-      <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
-      <line x1="50" y1="24" x2="50" y2="8" stroke="#ffea00" stroke-width="4.5"/>
-      <polygon points="50,3 44,12 56,12" fill="#ffea00"/>
-      <line x1="73" y1="64" x2="87" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-      <polygon points="92,75 81,75 87,65" fill="#ffea00"/>
-      <line x1="27" y1="64" x2="13" y2="72" stroke="#ffea00" stroke-width="4.5"/>
-      <polygon points="8,75 19,75 13,65" fill="#ffea00"/>
+      <polygon points="50,10 92,86 8,86" fill="none" stroke="#ff2a2a" stroke-width="7" stroke-linejoin="round"/>
+      <line x1="50" y1="36" x2="50" y2="62" stroke="#ff2a2a" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="50" cy="74" r="4.5" fill="#ff2a2a"/>
     </svg>
-    <div class="ertxt">⚠ ERROR</div>
+    <div class="ertxt">ERROR</div>
   </div>
   <div class="t" id="mx">X</div>
   <div class="t" id="xx">XX</div>
