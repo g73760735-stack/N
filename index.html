@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
-.v{height:60%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative}
+body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;transition:0.3s}
+body.hot{background:#220000}
+.v{height:60%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;position:relative;pointer-events:none}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;animation:b 4s infinite}
 @keyframes b{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.05)}}
 .e.happy{background:transparent;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;max-height:100px;margin-top:6vw;animation:none}
-.e.scared{transform:scale(0.6,0.7);animation:none}
+.e.scared{transform:scale(0.6,0.7);animation:sh 0.12s infinite}
+@keyframes sh{0%,100%{transform:translate(0,0) scale(0.6,0.7)}50%{transform:translate(-4px,3px) scale(0.6,0.7)}}
+.e.overheat{background:#ff4400;box-shadow:0 0 40px #ff2a2a;height:20vw}
+.gl{display:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffea00 0px,#000 4px,#ff2a2a 8px,#000 14px);opacity:0.85}
+.dog{display:none;flex-direction:column;align-items:center;border:3px solid #ffea00;padding:10px;background:#000;border-radius:12px}
+.dog img{width:50vw;max-width:240px;border-radius:8px}
 .x,.er,.sm,.sv,.st{display:none;font-weight:bold}
 .x{font-size:30vw;text-shadow:0 0 40px #ffea00}
 .er,.st{color:#ff2a2a;font-size:8vw;text-align:center;text-shadow:0 0 25px #ff2a2a}
@@ -17,16 +23,18 @@ body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:85vh;di
 .sm{border:4px solid #ffea00;padding:15px 30px;font-size:6vw;letter-spacing:4px}
 .sv{width:26vw;height:26vw;max-width:185px;max-height:185px;animation:sp 6s linear infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
-button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px}
+button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;border-radius:14px;font-size:20px;font-weight:bold;margin:10px;z-index:99}
 </style>
 </head>
 <body>
 
-<button onclick="setKey()">🔑 Вставить ключ ИИ</button>
-
 <div class="v">
+  <div class="gl" id="gl"></div>
   <div class="e" id="e1"></div>
   <div class="e" id="e2"></div>
+  <div class="dog" id="dog">
+    <img src="https://unsplash.com">
+  </div>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
     <polygon points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
@@ -46,19 +54,21 @@ button{background:#111;color:#ffea00;border:2px solid #ffea00;padding:18px 36px;
 <button id="btn" onclick="talk()">🎤 Говорить</button>
 
 <script>
-var KEY = "";
-var sysPrompt = "Ты — сверхмощный универсальный искусственный интеллект уровня Gemini, который общается в дружелюбном, добром и вежливом стиле дрона Эна. Ты знаешь абсолютно всё: математику, физику, историю, программирование, игры, школьную программу и советы в жизни. Отвечай точно, понятно и развернуто по сути вопроса (2-4 предложения на русском языке, без смайликов, звездочек и решеток). НИКОГДА не упоминай печеньки, машинное масло, ретриверов и Узи, если пользователь сам прямо о них не спросит.";
-var historyLog = [{role: "system", content: sysPrompt}];
-
 function m(t){
   e1.className = "e";
   e2.className = "e";
-  e1.style.display = (t=="n"||t=="v"||t=="happy"||t=="scared") ? "block" : "none";
-  e2.style.display = (t=="n"||t=="happy"||t=="scared") ? "block" : "none";
-  if(t=="happy"||t=="scared"){
+  document.body.className = "";
+  dog.style.display = "none";
+  gl.style.display = "none";
+  var show = (t=="n"||t=="v"||t=="happy"||t=="scared"||t=="overheat");
+  e1.style.display = show ? "block" : "none";
+  e2.style.display = (t=="n"||t=="happy"||t=="scared"||t=="overheat") ? "block" : "none";
+  if(t=="happy"||t=="scared"||t=="overheat"){
     e1.classList.add(t);
     e2.classList.add(t);
   }
+  if(t=="overheat") document.body.className = "hot";
+  if(t=="dog") dog.style.display = "flex";
   sv.style.display = t=="v"?"block":"none";
   mx.style.display = t=="x"?"block":"none";
   er.style.display = t=="e"?"block":"none";
@@ -66,27 +76,21 @@ function m(t){
   st.style.display = t=="t"?"block":"none";
 }
 
-function setKey(){
-  var k = prompt("Вставь свежий ключ Groq (gsk_...):");
-  if(k && k.length > 10){ 
-    KEY = k.trim(); 
-    speak("Ключ принят! Мой интеллект полностью разблокирован, спрашивай о чём угодно!", "happy"); 
-  }
-}
-
 function speak(text, emo){
   if(emo) m(emo);
-  window.speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(text);
-  u.lang = "ru-RU";
-  u.pitch = 0.78;
-  u.rate = 1.08;
-  u.onend = function(){
-    if(emo=="happy"||emo=="scared"){
-      setTimeout(function(){ m("n"); }, 1200);
-    }
-  };
-  window.speechSynthesis.speak(u);
+  setTimeout(function(){
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ru-RU";
+    u.pitch = 0.78;
+    u.rate = 1.08;
+    u.onend = function(){
+      if(emo=="happy"||emo=="scared"||emo=="dog"){
+        setTimeout(function(){ m("n"); }, 1500);
+      }
+    };
+    window.speechSynthesis.speak(u);
+  }, 150);
 }
 
 function talk(){
@@ -96,58 +100,89 @@ function talk(){
   var r = new R();
   r.lang = "ru-RU";
   r.onstart = function(){ b.innerText = "🔴 Слушаю..."; };
-  r.onend = function(){ b.innerText = "🎤 Говорить"; };
   r.onerror = function(e){ b.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
-    var text = e.results.item(0).item(0).transcript;
-    cmd(text);
+    var text = "";
+    try { text = e.results.item(0).item(0).transcript; } catch(err){}
+    if(!text && e.results && e.results.length > 0){
+      text = e.results.transcript;
+    }
+    b.innerText = "Услышал: " + text;
+    setTimeout(function(){ b.innerText = "🎤 Говорить"; }, 2500);
+    if(text) cmd(text);
   };
   r.start();
 }
 
+function solveMath(q){
+  var clean = q.replace(/сколько будет|посчитай|вычисли|реши/gi, "")
+               .replace(/плюс/gi, "+")
+               .replace(/минус/gi, "-")
+               .replace(/умножить на|умножить|х/gi, "*")
+               .replace(/разделить на|делить на|разделить/gi, "/")
+               .replace(/[^0-9+\-*/().]/g, "");
+  if(clean && /[0-9]/.test(clean) && /[+\-*/]/.test(clean)){
+    try {
+      var res = Function("return " + clean)();
+      if(typeof res === "number" && !isNaN(res)){
+        return res;
+      }
+    } catch(e){}
+  }
+  return null;
+}
+
 function cmd(raw){
   var q = raw.toLowerCase();
-  if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){ m("x"); speak("Боевой режим активирован!"); }
-  else if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ерор")>-1||q.indexOf("ошиб")>-1){ m("e"); speak("Внимание! Критическая ошибка!"); }
-  else if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сп")>-1||q.indexOf("сон")>-1){ m("s"); speak("Перехожу в спящий режим."); }
-  else if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("салв")>-1||q.indexOf("сольв")>-1||q.indexOf("золв")>-1||q.indexOf("абсол")>-1||q.indexOf("треуг")>-1){ m("v"); speak("Абсолют Солвер запущен!"); }
-  else if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("останов")>-1||q.indexOf("выкл")>-1){ m("t"); speak("Система остановлена."); }
-  else if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1){ m("n"); speak("Я снова в норме!", "happy"); }
-  else { askAI(raw); }
+  if(q.indexOf("уби")>-1||q.indexOf("атак")>-1||q.indexOf("икс")>-1){
+    gl.style.display = "block";
+    setTimeout(function(){ m("x"); speak("Боевой режим активирован!"); }, 400);
+    return;
+  }
+  if(q.indexOf("error")>-1||q.indexOf("эррор")>-1||q.indexOf("ерор")>-1||q.indexOf("ошиб")>-1){ m("e"); speak("Внимание! Критическая ошибка!"); return; }
+  if(q.indexOf("sleep")>-1||q.indexOf("слип")>-1||q.indexOf("сп")>-1||q.indexOf("сон")>-1){ m("s"); speak("Перехожу в спящий режим."); return; }
+  if(q.indexOf("solv")>-1||q.indexOf("солв")>-1||q.indexOf("салв")>-1||q.indexOf("сольв")>-1||q.indexOf("золв")>-1||q.indexOf("абсол")>-1||q.indexOf("треуг")>-1){ m("v"); speak("Абсолют Солвер запущен!"); return; }
+  if(q.indexOf("стоп")>-1||q.indexOf("stop")>-1||q.indexOf("останов")>-1||q.indexOf("выкл")>-1){ m("t"); speak("Система остановлена."); return; }
+  if(q.indexOf("обыч")>-1||q.indexOf("норм")>-1||q.indexOf("верн")>-1||q.indexOf("просн")>-1||q.indexOf("вкл")>-1||q.indexOf("охлад")>-1){ m("n"); speak("Я снова в норме!", "happy"); return; }
+  if(q.indexOf("собак")>-1||q.indexOf("ретривер")>-1||q.indexOf("пёс")>-1){ speak("Обожаю золотистых ретриверов! Смотри!", "dog"); return; }
+  if(q.indexOf("перегрев")>-1||q.indexOf("масло")>-1||q.indexOf("жарко")>-1){ m("overheat"); speak("Температура растёт! Мне срочно нужно машинное масло!"); return; }
+  if(q.indexOf("узи")>-1||q.indexOf("оуси")>-1){ speak("Узи — моя лучшая подруга!", "happy"); return; }
+  if(q.indexOf("джей")>-1){ speak("Ой, только не Джей! Она вечно называет меня бесполезным!", "scared"); return; }
+  if(q.indexOf("син")>-1||q.indexOf("сим")>-1){ speak("Син... от воспоминаний о ней у меня сбоит система!", "scared"); return; }
+
+  var mathRes = solveMath(q);
+  if(mathRes !== null){
+    speak("Это будет " + mathRes + ".", "happy");
+    return;
+  }
+
+  askRealAI(raw);
 }
 
-function askAI(q){
-  if(!KEY){ backupWiki(q); return; }
-  historyLog.push({role: "user", content: q});
-  if(historyLog.length > 7){ historyLog.splice(1, 2); }
+function askRealAI(q){
+  var b = document.getElementById("btn");
+  b.innerText = "⏳ Думаю...";
+  var sys = "Ты умный искусственный интеллект, который общается вежливо и дружелюбно в стиле дрона Эна. Отвечай точно, по делу и без глупостей на любые вопросы (учеба, наука, жизнь). Никогда не упоминай печеньки и масло, если не спрашивают. Отвечай на русском языке, кратко (2-3 предложения), без смайликов и звездочек.";
+  var url = "https://pollinations.ai" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys) + "&model=openai";
   
   var xhr = new XMLHttpRequest();
-  xhr.open("POST", "https://groq.com", true);
-  xhr.setRequestHeader("Content-Type", "application/json");
-  xhr.setRequestHeader("Authorization", "Bearer " + KEY);
-  xhr.timeout = 6000;
+  xhr.open("GET", url, true);
+  xhr.timeout = 8000;
   xhr.onload = function(){
-    if(xhr.status === 200){
-      try {
-        var data = JSON.parse(xhr.responseText);
-        var msg = data.choices.shift().message.content;
-        msg = msg.replace(/[\*\#]/g, "");
-        historyLog.push({role: "assistant", content: msg});
-        speak(msg, "happy");
-      } catch(err) { backupWiki(q); }
+    b.innerText = "🎤 Говорить";
+    if(xhr.status === 200 && xhr.responseText){
+      var ans = xhr.responseText.replace(/[\*\#]/g, "").trim();
+      speak(ans, "happy");
     } else {
-      backupWiki(q);
+      wikiFallback(q);
     }
   };
-  xhr.onerror = function(){ backupWiki(q); };
-  xhr.ontimeout = function(){ backupWiki(q); };
-  xhr.send(JSON.stringify({
-    model: "llama-3.3-70b-versatile",
-    messages: historyLog
-  }));
+  xhr.onerror = function(){ b.innerText = "🎤 Говорить"; wikiFallback(q); };
+  xhr.ontimeout = function(){ b.innerText = "🎤 Говорить"; wikiFallback(q); };
+  xhr.send();
 }
 
-function backupWiki(q){
+function wikiFallback(q){
   var clean = q.replace(/что такое|кто такой|кто такая|расскажи про|скажи|найди|почему|зачем|как|объясни/gi, "").trim();
   if(!clean) clean = q;
   var cb = "w" + Math.floor(Math.random() * 99999);
@@ -160,7 +195,7 @@ function backupWiki(q){
     if(text){
       speak(text.split(".").slice(0, 2).join(".") + ".", "happy");
     } else {
-      speak("Чтобы ответить на этот вопрос развернуто как нейросеть, вставь свежий ключ в кнопку наверху!", "scared");
+      speak("Не удалось загрузить ответ из сети, проверь подключение к интернету.", "scared");
     }
   };
   s.src = "https://wikipedia.org" + encodeURIComponent(clean) + "&limit=1&format=json&callback=" + cb;
