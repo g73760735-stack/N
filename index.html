@@ -91,15 +91,15 @@ function speak(text, emo){
 function talk(){
   var b = document.getElementById("btn");
   var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!R){ alert("Микрофон не поддерживается"); return; }
+  if(!R){ b.innerText = "Нет микрофона"; return; }
   var r = new R();
   r.lang = "ru-RU";
   r.onstart = function(){ b.innerText = "🔴 Слушаю..."; };
-  r.onend = function(){ b.innerText = "🎤 Говорить"; };
   r.onerror = function(e){ b.innerText = "Ошибка: " + e.error; };
   r.onresult = function(e){
-    var text = e.results.item(0).item(0).transcript;
+    var text = e.results[0][0].transcript;
     b.innerText = "Услышал: " + text;
+    setTimeout(function(){ b.innerText = "🎤 Говорить"; }, 2500);
     cmd(text);
   };
   r.start();
@@ -124,14 +124,18 @@ function askAI(q){
   xhr.setRequestHeader("Authorization", "Bearer " + KEY);
   xhr.onload = function(){
     if(xhr.status === 200){
-      var data = JSON.parse(xhr.responseText);
-      var msg = data.choices.shift().message.content;
-      msg = msg.replace(/\*/g, "");
-      var emo = "happy";
-      if(q.toLowerCase().indexOf("син")>-1||q.toLowerCase().indexOf("джей")>-1||q.toLowerCase().indexOf("страш")>-1) emo = "scared";
-      speak(msg, emo);
+      try {
+        var data = JSON.parse(xhr.responseText);
+        var msg = data.choices[0].message.content;
+        msg = msg.replace(/\*/g, "");
+        var emo = "happy";
+        if(q.toLowerCase().indexOf("син")>-1||q.toLowerCase().indexOf("джей")>-1||q.toLowerCase().indexOf("страш")>-1) emo = "scared";
+        speak(msg, emo);
+      } catch(err) {
+        speak("Ошибка разбора ответа", "scared");
+      }
     } else {
-      speak("Ошибка сервера: " + xhr.status, "scared");
+      speak("Ошибка сервера " + xhr.status, "scared");
     }
   };
   xhr.onerror = function(){ speak("Нет связи с сервером", "scared"); };
