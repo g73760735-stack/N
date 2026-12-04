@@ -6,7 +6,7 @@
 <style>
 body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:90vh;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
 body.hack{background:#160024;color:#d500ff}
-#tap{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding-bottom:25px;font-size:16px;font-weight:bold;background:rgba(0,0,0,0.01)}
+#tap{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding-bottom:25px;font-size:18px;font-weight:bold;background:rgba(0,0,0,0.01)}
 #cam{display:none;position:fixed;top:10px;right:10px;width:28vw;max-width:130px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:50}
 .v{height:70%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s}
@@ -87,14 +87,10 @@ function initMic(){
   rec.continuous = false;
   rec.onstart = function(){ stbar.innerText = "Слушаю: скажи 'Эн...'"; };
   rec.onend = function(){
-    if(!speaking){
-      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 250);
-    }
+    if(!speaking){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 250); }
   };
   rec.onerror = function(){
-    if(!speaking){
-      setTimeout(function(){ try{ rec.start(); }catch(e){} }, 500);
-    }
+    if(!speaking){ setTimeout(function(){ try{ rec.start(); }catch(e){} }, 500); }
   };
   rec.onresult = function(e){
     var raw = e.results.item(0).item(0).transcript.toLowerCase().trim();
@@ -103,18 +99,13 @@ function initMic(){
       say("Я слушаю! Какая команда?", "", "happy");
       return;
     }
-    var ok = false;
-    var q = raw;
+    var ok = false, q = raw;
     if(raw.indexOf("эн ")==0 || raw.indexOf("эм ")==0 || raw.indexOf("эй ")==0 || raw.indexOf("эн,")==0 || raw.indexOf("эм,")==0 || raw.indexOf("эй,")==0){
-      ok = true;
-      q = raw.slice(2).trim();
+      ok = true; q = raw.slice(2).trim();
     } else if(raw.indexOf("н ")==0 || raw.indexOf("м ")==0){
-      ok = true;
-      q = raw.slice(1).trim();
+      ok = true; q = raw.slice(1).trim();
     }
-    if(ok && q){
-      runCmd(q);
-    }
+    if(ok && q) runCmd(q);
   };
   try{ rec.start(); }catch(e){}
 }
@@ -211,4 +202,5 @@ function runCmd(q){
   else if(q.includes("долл")) say("Долл опасна, у неё тоже есть Абсолют Солвер!", "", "scared");
   else if(q.includes("собак")||q.includes("ретривер")) say("Обожаю золотистых ретриверов!", "", "happy");
   else if(q.includes("коппер")) say("Коппер-9 — ледяная планета дронов!", "");
+  else if(q.includes("оружи")||q.includes("умеешь")) say("У меня есть лезвия, пулемёты, ракеты и лазеры!", "", "happy");
   
