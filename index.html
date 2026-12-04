@@ -14,7 +14,7 @@ body.hack{background:#160024;color:#d500ff}
 .e.scared{transform:scale(0.6)!important}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
 #mx{font-size:30vw}
-#st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px;text-shadow:0 0 25px #ff2a2a}
+#st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
 .erbox{display:none;flex-direction:column;align-items:center;gap:10px}
 .ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;letter-spacing:4px}
@@ -26,10 +26,8 @@ body.hack{background:#160024;color:#d500ff}
 </style>
 </head>
 <body>
-
 <div id="tap" onclick="boot()">[ КОСНИСЬ ЭКРАНА ДЛЯ ЗАПУСКА ]</div>
 <video id="cam" autoplay playsinline muted></video>
-
 <div class="v">
   <div class="e" id="e1"></div>
   <div class="e" id="e2"></div>
@@ -56,47 +54,30 @@ body.hack{background:#160024;color:#d500ff}
   <div class="t" id="sm">SLEEP MODE</div>
   <div class="t" id="st">SYSTEM STOPPED</div>
 </div>
-
 <div id="stbar"></div>
-
 <script>
 var strm=null,look=null,react=null,cnt=0,started=false,rec=null,speaking=false;
-
 setInterval(function(){
   if(strm||e1.style.display=="none"||e1.className!="e")return;
   var r=Math.random();
   if(r<0.2){
     e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";
     setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);
-  }else if(r<0.45){
-    e1.style.transform="";e2.style.transform="";
-  }else{
-    var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;
-    var s=Math.random()<0.3?0.88:1;
-    e1.style.transform="translate("+x+"px,"+y+"px) scaleY("+s+")";
-    e2.style.transform="translate("+x+"px,"+y+"px) scaleY("+s+")";
+  }else if(r<0.45){e1.style.transform="";e2.style.transform="";}
+  else{
+    var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11,s=Math.random()<0.3?0.88:1;
+    e1.style.transform="translate("+x+"px,"+y+"px) scaleY("+s+")";e2.style.transform="translate("+x+"px,"+y+"px) scaleY("+s+")";
   }
 },1800);
-
 function setCol(c){
-  p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);
-  l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);
+  p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);
   a1.setAttribute("fill",c);a2.setAttribute("fill",c);a3.setAttribute("fill",c);
 }
-
-function boot(){
-  if(started)return;
-  started=true;
-  tap.style.display="none";
-  say("Системы запущены! Скажи Эн и команду!","","happy");
-  initMic();
-}
-
+function boot(){if(started)return;started=true;tap.style.display="none";say("Системы запущены! Скажи Эн и команду!","","happy");initMic();}
 function initMic(){
   var R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R){stbar.innerText="Нет микрофона";return;}
-  rec=new R();
-  rec.lang="ru-RU";
+  rec=new R();rec.lang="ru-RU";
   rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};
   rec.onend=function(){if(!speaking)setTimeout(function(){try{rec.start();}catch(e){}},250);};
   rec.onerror=function(){if(!speaking)setTimeout(function(){try{rec.start();}catch(e){}},500);};
@@ -111,7 +92,6 @@ function initMic(){
   };
   try{rec.start();}catch(e){}
 }
-
 function lookWorld(){
   if(strm)return;
   navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
@@ -123,14 +103,9 @@ function lookWorld(){
       e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";
     },700);
     clearInterval(react);
-    react=setInterval(function(){
-      cnt++;
-      var arr=["Ого, как интересно! Я слежу глазами!","Ух ты, классная сцена! Что дальше?","Смотрю во все глаза! Очень круто!"];
-      say(arr[cnt%3],"");
-    },8000);
+    react=setInterval(function(){cnt++;var a=["Ого, как интересно! Я слежу глазами!","Ух ты, классная сцена! Что дальше?","Смотрю во все глаза! Очень круто!"];say(a[cnt%3],"");},8000);
   }).catch(function(){say("Дай разрешение на камеру!","","scared");});
 }
-
 function stopCam(){
   clearInterval(look);clearInterval(react);
   if(strm){strm.getTracks().forEach(function(t){t.stop();});strm=null;}
@@ -138,45 +113,23 @@ function stopCam(){
   if(cnt>0){say("Было круто! Расскажи, что только что произошло в мультике?","","happy");cnt=0;}
   else say("Закрываю визор!","","happy");
 }
-
 function m(id,cls){
-  document.body.className="";setCol("#ffea00");
-  e1.style.transform="";e2.style.transform="";
+  document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";
   e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";
-  e1.className="e "+(cls||"");e2.className="e "+(cls||"");
-  sv.className="sv";
-  mx.style.display=id=="mx"?"block":"none";
-  rps.style.display=id=="rps"?"block":"none";
+  e1.className="e "+(cls||"");e2.className="e "+(cls||"");sv.className="sv";
+  mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";
   sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";
   if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}
-  er.style.display=id=="er"?"flex":"none";
-  sm.style.display=id=="sm"?"block":"none";
-  st.style.display=id=="st"?"block":"none";
+  er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";
 }
-
-function playRPS(){
-  var arr=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],pick=arr[Math.floor(Math.random()*3)];
-  say("Раз, два, три!","");
-  setTimeout(function(){rps.innerText=pick;say(pick+"! А что у тебя?","rps");},1400);
-}
-
+function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];say("Раз, два, три!","");setTimeout(function(){rps.innerText=p;say(p+"! А что у тебя?","rps");},1400);}
 function say(t,id,cls){
-  speaking=true;if(rec){try{rec.abort();}catch(e){}}
-  m(id,cls);window.speechSynthesis.cancel();
+  speaking=true;if(rec){try{rec.abort();}catch(e){}}m(id,cls);window.speechSynthesis.cancel();
   var u=new SpeechSynthesisUtterance(t);u.lang="ru-RU";u.pitch=0.75;
-  u.onend=function(){
-    speaking=false;
-    if(!id&&cls)m("","");
-    if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);
-  };
-  u.onerror=function(){
-    speaking=false;
-    if(!id&&cls)m("","");
-    if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);
-  };
+  u.onend=function(){speaking=false;if(!id&&cls)m("","");if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);};
+  u.onerror=function(){speaking=false;if(!id&&cls)m("","");if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);};
   window.speechSynthesis.speak(u);
 }
-
 function runCmd(q){
   if(q.includes("отбой"))say("Отбой взлома! Системы очищены!","","happy");
   else if(q.includes("взлом")||q.includes("хак"))say("Обнаружен взлом Абсолют Солвером Узи!","svuzi");
@@ -196,3 +149,5 @@ function runCmd(q){
   else if(q.includes("долл"))say("Долл опасна, у неё тоже есть Абсолют Солвер!","","scared");
   else if(q.includes("собак")||q.includes("ретривер"))say("Обожаю золотистых ретриверов!","","happy");
   else if(q.includes("коппер"))say("Коппер-9 — ледяная планета дронов!","");
+  else if(q.includes("оружи")||q.includes("умеешь"))say("У меня есть лезвия, пулемёты, ракеты и лазеры!","","happy");
+  else if(q.includes("привет"))say("Привет! Я дрон Эн!","","happy");
