@@ -6,7 +6,7 @@
 <style>
 html,body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer}
 body.hack{background:#160024;color:#d500ff}
-.v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none;transition:transform 0.16s cubic-bezier(.4,0,.2,1)}
+.v{height:100%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none;transition:transform 0.16s cubic-bezier(.4,0,.2,1)}
 .v.shut{transform:scaleY(0.02)!important}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s ease-out}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
@@ -14,7 +14,7 @@ body.hack{background:#160024;color:#d500ff}
 .emo.sh{animation:sh 0.1s infinite}
 @keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
-#mx{display:none;width:82vw;max-width:500px}
+#mx{display:none;position:fixed;inset:0;width:100vw;height:100vh;filter:drop-shadow(0 0 30px #ffea00)}
 #st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
 .erbox,.rbbox{display:none;flex-direction:column;align-items:center;gap:12px}
@@ -50,16 +50,9 @@ body.hack{background:#160024;color:#d500ff}
     <path d="M 32 82 Q 36 96 48 106 M 24 88 Q 29 102 42 112 M 16 94 Q 22 108 36 118" fill="none" stroke="#ffea00" stroke-width="3" stroke-linecap="round"/>
     <path d="M 188 82 Q 184 96 172 106 M 196 88 Q 191 102 178 112 M 204 94 Q 198 108 184 118" fill="none" stroke="#ffea00" stroke-width="3" stroke-linecap="round"/>
   </svg>
-  <svg id="mx" viewBox="0 0 240 165">
-    <g style="filter:drop-shadow(0 0 18px #ffea00)">
-      <line x1="42" y1="24" x2="198" y2="88" stroke="#ffea00" stroke-width="19" stroke-linecap="round"/>
-      <line x1="198" y1="24" x2="42" y2="88" stroke="#ffea00" stroke-width="19" stroke-linecap="round"/>
-    </g>
-    <g style="filter:drop-shadow(0 0 6px rgba(255,255,255,0.6))">
-      <path d="M 28 104 Q 120 144 212 104 Q 120 164 28 104 Z" fill="none" stroke="#f0f4f8" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M 46 112 Q 120 148 194 112" fill="none" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
-      <path d="M 52 113 L 60 128 L 70 119 M 86 123 L 93 135 L 101 126 M 114 128 L 120 139 L 126 128 M 139 126 L 147 135 L 154 123 M 170 119 L 180 128 L 188 113" fill="none" stroke="#f0f4f8" stroke-width="2.2" stroke-linejoin="round"/>
-    </g>
+  <svg id="mx" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <line x1="8" y1="10" x2="92" y2="90" stroke="#ffea00" stroke-width="11" stroke-linecap="round"/>
+    <line x1="92" y1="10" x2="8" y2="90" stroke="#ffea00" stroke-width="11" stroke-linecap="round"/>
   </svg>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon id="p1" points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
