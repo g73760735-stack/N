@@ -6,8 +6,9 @@
 <style>
 html,body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer}
 body.hack{background:#160024;color:#d500ff}
+#cam{position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;pointer-events:none}
 .v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.18s ease-out}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.12s ease-out}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .e.scared{transform:scale(0.6)!important}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
@@ -24,7 +25,7 @@ body.hack{background:#160024;color:#d500ff}
 </style>
 </head>
 <body>
-<video id="cam" autoplay playsinline muted style="display:none"></video>
+<video id="cam" autoplay playsinline muted></video>
 <canvas id="cvs" width="16" height="12" style="display:none"></canvas>
 <div class="v">
   <div class="e" id="e1"></div><div class="e" id="e2"></div>
@@ -43,19 +44,19 @@ body.hack{background:#160024;color:#d500ff}
 </div>
 <div id="stbar">Коснись экрана для запуска</div>
 <script>
-var started=false,rec=null,prev=null,emoTmr=null,lastSeen=0;
+var started=false,rec=null,prev=null,emoTmr=null,lastSeen=0,camOk=false;
 function startCam(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
-  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
-    cam.srcObject=s;var ctx=cvs.getContext("2d");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(s){
+    cam.srcObject=s;cam.play();camOk=true;var ctx=cvs.getContext("2d");
     setInterval(function(){
       if(e1.style.display=="none"||e1.className!="e"||cam.readyState<2)return;
       ctx.drawImage(cam,0,0,16,12);var d=ctx.getImageData(0,0,16,12).data,cur=[],sx=0,sy=0,cnt=0;
-      for(var i=0;i<192;i++){var v=d[i*4];cur.push(v);if(prev&&Math.abs(v-prev[i])>26){sx+=(15-(i%16));sy+=Math.floor(i/16);cnt++;}}
+      for(var i=0;i<192;i++){var v=d[i*4];cur.push(v);if(prev&&Math.abs(v-prev[i])>18){sx+=(15-(i%16));sy+=Math.floor(i/16);cnt++;}}
       prev=cur;
-      if(cnt>2){lastSeen=Date.now();var dx=((sx/cnt)-8)*5.5,dy=((sy/cnt)-6)*4;e1.style.transform="translate("+dx+"px,"+dy+"px)";e2.style.transform="translate("+dx+"px,"+dy+"px)";}
-    },130);
-  }).catch(function(){});
+      if(cnt>1){lastSeen=Date.now();var dx=((sx/cnt)-8)*11,dy=((sy/cnt)-6)*8;e1.style.transform="translate("+dx+"px,"+dy+"px)";e2.style.transform="translate("+dx+"px,"+dy+"px)";}
+    },100);
+  }).catch(function(err){stbar.innerText="Камера запрещена: "+err.name;});
 }
 setInterval(function(){
   if(e1.style.display=="none"||e1.className!="e"||Date.now()-lastSeen<1500)return;
@@ -67,7 +68,7 @@ setInterval(function(){
 function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);a1.setAttribute("fill",c);a2.setAttribute("fill",c);a3.setAttribute("fill",c);}
 function boot(){if(started)return;started=true;startCam();show("","happy");initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
-function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy");return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
+function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText=(camOk?"[Вижу] ":"")+"Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy");return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
 function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
 function show(id,cls){clearTimeout(emoTmr);m(id,cls);if(!id&&cls){emoTmr=setTimeout(function(){m("","");},2000);}}
 function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy");setTimeout(function(){rps.innerText=p;show("rps","");},900);}
