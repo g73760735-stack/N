@@ -6,9 +6,8 @@
 <style>
 html,body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer}
 body.hack{background:#160024;color:#d500ff}
-#cam{display:none;position:fixed;top:10px;right:10px;width:28vw;max-width:130px;border:2px solid #ffea00;border-radius:10px;transform:scaleX(-1);z-index:50}
-.v{height:70%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.35s}
+.v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.18s ease-out}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .e.scared{transform:scale(0.6)!important}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
@@ -21,11 +20,12 @@ body.hack{background:#160024;color:#d500ff}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
 @keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
-#stbar{position:fixed;bottom:18px;font-size:15px;opacity:0.75;pointer-events:none;text-align:center}
+#stbar{position:fixed;bottom:18px;font-size:14px;opacity:0.6;pointer-events:none;text-align:center}
 </style>
 </head>
 <body>
-<video id="cam" autoplay playsinline muted></video>
+<video id="cam" autoplay playsinline muted style="display:none"></video>
+<canvas id="cvs" width="16" height="12" style="display:none"></canvas>
 <div class="v">
   <div class="e" id="e1"></div><div class="e" id="e2"></div>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
@@ -41,23 +41,37 @@ body.hack{background:#160024;color:#d500ff}
   </div>
   <div class="t" id="mx">X</div><div class="t" id="rps">КАМЕНЬ</div><div class="t" id="sm">SLEEP MODE</div><div class="t" id="st">SYSTEM STOPPED</div>
 </div>
-<div id="stbar">Коснись экрана, чтобы разбудить Эна</div>
+<div id="stbar">Коснись экрана для запуска</div>
 <script>
-var strm=null,look=null,react=null,cnt=0,started=false,rec=null,speaking=false,vBest=null,ac=null;
-function beep(f1,f2,tp){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=tp||"sine";o.frequency.setValueAtTime(f1,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+0.18);g.gain.setValueAtTime(0.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.2);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.2);}catch(e){}}
-function pickVoice(){var vs=window.speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].lang.includes("ru")&&(vs[i].name.includes("Dmitry")||vs[i].name.includes("Maxim")||vs[i].name.includes("Pavel")||vs[i].name.includes("Male"))){vBest=vs[i];return;}}for(var j=0;j<vs.length;j++){if(vs[j].lang.includes("ru")){vBest=vs[j];return;}}}
-window.speechSynthesis.onvoiceschanged=pickVoice;pickVoice();
-setInterval(function(){if(strm||e1.style.display=="none"||e1.className!="e")return;var r=Math.random();if(r<0.2){e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);}else if(r<0.45){e1.style.transform="";e2.style.transform="";}else{var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";}},1800);
+var started=false,rec=null,prev=null,emoTmr=null,lastSeen=0;
+function startCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){
+    cam.srcObject=s;var ctx=cvs.getContext("2d");
+    setInterval(function(){
+      if(e1.style.display=="none"||e1.className!="e"||cam.readyState<2)return;
+      ctx.drawImage(cam,0,0,16,12);var d=ctx.getImageData(0,0,16,12).data,cur=[],sx=0,sy=0,cnt=0;
+      for(var i=0;i<192;i++){var v=d[i*4];cur.push(v);if(prev&&Math.abs(v-prev[i])>26){sx+=(15-(i%16));sy+=Math.floor(i/16);cnt++;}}
+      prev=cur;
+      if(cnt>2){lastSeen=Date.now();var dx=((sx/cnt)-8)*5.5,dy=((sy/cnt)-6)*4;e1.style.transform="translate("+dx+"px,"+dy+"px)";e2.style.transform="translate("+dx+"px,"+dy+"px)";}
+    },130);
+  }).catch(function(){});
+}
+setInterval(function(){
+  if(e1.style.display=="none"||e1.className!="e"||Date.now()-lastSeen<1500)return;
+  var r=Math.random();
+  if(r<0.22){e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);}
+  else if(r<0.45){e1.style.transform="";e2.style.transform="";}
+  else{var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";}
+},1800);
 function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);a1.setAttribute("fill",c);a2.setAttribute("fill",c);a3.setAttribute("fill",c);}
-function boot(){if(started)return;started=true;pickVoice();say("Привет! Я серийный дрон Эн! Номер Эс-Ди-Эн!","","happy");initMic();}
+function boot(){if(started)return;started=true;startCam();show("","happy");initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
-function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){if(!speaking)setTimeout(function(){try{rec.start();}catch(e){}},250);};rec.onerror=function(){if(!speaking)setTimeout(function(){try{rec.start();}catch(e){}},500);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){say("А? Да! Я здесь!","","happy");return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
-function lookWorld(){if(strm)return;navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(s){strm=s;cam.srcObject=s;cam.style.display="block";m("");cnt=0;say("Ого! Что это тут у нас?","");clearInterval(look);look=setInterval(function(){var x=Math.floor(Math.random()*26)-13,y=Math.floor(Math.random()*16)-8;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";},700);clearInterval(react);react=setInterval(function(){cnt++;var a=["Ого, круто!","Ух ты, ни за что!","Вот это да!"];say(a[cnt%3],"");},8000);}).catch(function(){});}
-function stopCam(){clearInterval(look);clearInterval(react);if(strm){strm.getTracks().forEach(function(t){t.stop();});strm=null;}cam.style.display="none";e1.style.transform="";e2.style.transform="";if(cnt>0){say("Это было потрясающе! Расскажи, что там произошло?","","happy");cnt=0;}}
+function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy");return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
 function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
-function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];say("Раз, два, три!","");setTimeout(function(){rps.innerText=p;say(p+"!","rps");},1400);}
-function say(t,id,cls){speaking=true;if(rec){try{rec.abort();}catch(e){}}m(id,cls);if(id=="er"||id=="st"||id=="svuzi")beep(220,90,"sawtooth");else if(cls=="scared")beep(600,320,"triangle");else beep(440,780,"sine");window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ru-RU";if(vBest)u.voice=vBest;u.pitch=cls=="happy"?1.05:(cls=="scared"?1.2:0.95);u.rate=cls=="happy"?1.15:(cls=="scared"?1.22:1.08);u.onend=function(){speaking=false;if(!id&&cls)m("","");if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);};u.onerror=function(){speaking=false;if(!id&&cls)m("","");if(rec)setTimeout(function(){try{rec.start();}catch(e){}},250);};window.speechSynthesis.speak(u);}
-function runCmd(q){if(q.includes("отбой"))say("Фух! Система снова в норме!","","happy");else if(q.includes("взлом")||q.includes("хак"))say("Ой-ой! Абсолют Солвер!","svuzi");else if(q.includes("закрой")||q.includes("хватит")||q.includes("не смотр")||q.includes("всё"))stopCam();else if(q.includes("смотри")||q.includes("посмотри")||q.includes("камер"))lookWorld();else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))say("Режим демонтажа активирован!","mx");else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))say("Система остановлена.","st");else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))say("Абсолют Солвер!","sv");else if(q.includes("ошиб")||q.includes("эррор"))say("Критическая ошибка!","er");else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))say("Спящий режим.","sm");else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи")){if(strm)stopCam();else say("Я снова в норме!","","happy");}else if(q.includes("привет")||q.includes("здрав"))say("Привет! Я серийный дрон Эн! Приятно познакомиться!","","happy");else if(q.includes("кто ты")||q.includes("как дела"))say("Честно говоря, я немного бесполезный и ужасный лидер, но я очень стараюсь!","","happy");else if(q.includes("масло")||q.includes("перегрев")||q.includes("есть")||q.includes("еда"))say("Мне нужно тёплое машинное масло, иначе я перегреюсь и умру!","","scared");else if(q.includes("печень"))say("Печеньки! Обожаю печеньки!","","happy");else if(q.includes("собак")||q.includes("ретривер"))say("Золотистые ретриверы имеют мягкую шерсть и обожают приносить палку!","","happy");else if(q.includes("узи"))say("Узи! Ты крутая, хоть и пугаешь меня своим рельсотроном!","","happy");else if(q.includes("ви"))say("Ви... она потрясающая! И совсем не страшная, честно!","","happy");else if(q.includes("джей"))say("О нет, Джей идёт! Я точно получу выговор и ручку от компании!","","scared");else if(q.includes("син"))say("Син... маленький братик больше не хочет возвращаться в подвал!","","scared");else if(q.includes("тесс"))say("Тесса! Она спасла нас со свалки в особняке!","","happy");else if(q.includes("долл"))say("Ой-ой, у неё тоже есть Абсолют Солвер! Надо бежать!","","scared");else if(q.includes("двер")||q.includes("хан"))say("Обожаю двери! Это же просто шикарные гигантские двери!","","happy");else if(q.includes("оружи")||q.includes("умеешь"))say("У меня есть лезвия, пулемёты, ракеты, лазеры и бензопилы! Ой, простите!","","happy");else if(q.includes("манг")||q.includes("рису"))say("Я рисую свою мангу! Посмотри, это же круто!","","happy");else if(q.includes("извин")||q.includes("прост"))say("Ой, извини! Я не хотел! Правда-правда!","","scared");}
+function show(id,cls){clearTimeout(emoTmr);m(id,cls);if(!id&&cls){emoTmr=setTimeout(function(){m("","");},2000);}}
+function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy");setTimeout(function(){rps.innerText=p;show("rps","");},900);}
+function runCmd(q){if(q.includes("отбой"))show("","happy");else if(q.includes("взлом")||q.includes("хак"))show("svuzi","");else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))show("mx","");else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))show("st","");else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))show("sv","");else if(q.includes("ошиб")||q.includes("эррор"))show("er","");else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))show("sm","");else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи"))show("","happy");else if(q.includes("джей")||q.includes("син")||q.includes("долл")||q.includes("масло")||q.includes("перегрев")||q.includes("извин")||q.includes("прост"))show("","scared");else if(q.includes("привет")||q.includes("узи")||q.includes("ви")||q.includes("тесс")||q.includes("собак")||q.includes("ретривер")||q.includes("печень")||q.includes("двер")||q.includes("хан")||q.includes("манг")||q.includes("оружи"))show("","happy");}
 </script>
 </body>
 </html>
