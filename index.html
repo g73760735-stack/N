@@ -6,11 +6,14 @@
 <style>
 html,body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer}
 body.hack{background:#160024;color:#d500ff}
-#cam{position:fixed;top:0;left:0;width:2px;height:2px;opacity:0.01;pointer-events:none}
 .v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
-.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.12s ease-out}
+.e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s ease-out}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
-.e.scared{transform:scale(0.6)!important}
+.e.wide{transform:scale(1.25,1.2)!important;box-shadow:0 0 50px #ffea00}
+.e.scared{transform:scale(0.55)!important;animation:sh 0.1s infinite}
+@keyframes sh{0%,100%{margin-left:0}50%{margin-left:5px}}
+#e1.angry{border-radius:20% 20% 50% 50%;height:20vw;transform:rotate(18deg)!important}
+#e2.angry{border-radius:20% 20% 50% 50%;height:20vw;transform:rotate(-18deg)!important}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
 #mx{font-size:30vw}
 #st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
@@ -25,8 +28,6 @@ body.hack{background:#160024;color:#d500ff}
 </style>
 </head>
 <body>
-<video id="cam" autoplay playsinline muted></video>
-<canvas id="cvs" width="16" height="12" style="display:none"></canvas>
 <div class="v">
   <div class="e" id="e1"></div><div class="e" id="e2"></div>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
@@ -44,35 +45,22 @@ body.hack{background:#160024;color:#d500ff}
 </div>
 <div id="stbar">Коснись экрана для запуска</div>
 <script>
-var started=false,rec=null,prev=null,emoTmr=null,lastSeen=0,camOk=false;
-function startCam(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
-  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(s){
-    cam.srcObject=s;cam.play();camOk=true;var ctx=cvs.getContext("2d");
-    setInterval(function(){
-      if(e1.style.display=="none"||e1.className!="e"||cam.readyState<2)return;
-      ctx.drawImage(cam,0,0,16,12);var d=ctx.getImageData(0,0,16,12).data,cur=[],sx=0,sy=0,cnt=0;
-      for(var i=0;i<192;i++){var v=d[i*4];cur.push(v);if(prev&&Math.abs(v-prev[i])>18){sx+=(15-(i%16));sy+=Math.floor(i/16);cnt++;}}
-      prev=cur;
-      if(cnt>1){lastSeen=Date.now();var dx=((sx/cnt)-8)*11,dy=((sy/cnt)-6)*8;e1.style.transform="translate("+dx+"px,"+dy+"px)";e2.style.transform="translate("+dx+"px,"+dy+"px)";}
-    },100);
-  }).catch(function(err){stbar.innerText="Камера запрещена: "+err.name;});
-}
+var started=false,rec=null,emoTmr=null;
 setInterval(function(){
-  if(e1.style.display=="none"||e1.className!="e"||Date.now()-lastSeen<1500)return;
+  if(e1.style.display=="none"||e1.className!="e")return;
   var r=Math.random();
   if(r<0.22){e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);}
   else if(r<0.45){e1.style.transform="";e2.style.transform="";}
   else{var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";}
 },1800);
 function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);a1.setAttribute("fill",c);a2.setAttribute("fill",c);a3.setAttribute("fill",c);}
-function boot(){if(started)return;started=true;startCam();show("","happy");initMic();}
+function boot(){if(started)return;started=true;show("","happy",true);initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
-function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText=(camOk?"[Вижу] ":"")+"Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy");return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
+function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy",true);return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
 function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
-function show(id,cls){clearTimeout(emoTmr);m(id,cls);if(!id&&cls){emoTmr=setTimeout(function(){m("","");},2000);}}
-function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy");setTimeout(function(){rps.innerText=p;show("rps","");},900);}
-function runCmd(q){if(q.includes("отбой"))show("","happy");else if(q.includes("взлом")||q.includes("хак"))show("svuzi","");else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))show("mx","");else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))show("st","");else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))show("sv","");else if(q.includes("ошиб")||q.includes("эррор"))show("er","");else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))show("sm","");else if(q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи"))show("","happy");else if(q.includes("джей")||q.includes("син")||q.includes("долл")||q.includes("масло")||q.includes("перегрев")||q.includes("извин")||q.includes("прост"))show("","scared");else if(q.includes("привет")||q.includes("узи")||q.includes("ви")||q.includes("тесс")||q.includes("собак")||q.includes("ретривер")||q.includes("печень")||q.includes("двер")||q.includes("хан")||q.includes("манг")||q.includes("оружи"))show("","happy");}
+function show(id,cls,temp){clearTimeout(emoTmr);m(id,cls);if(temp){emoTmr=setTimeout(function(){m("","");},2000);}}
+function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy",true);setTimeout(function(){rps.innerText=p;show("rps","",false);},900);}
+function runCmd(q){if(q.includes("взлом")||q.includes("хак"))show("svuzi","",false);else if(q.includes("хмур")||q.includes("сердит")||q.includes("злой")||q.includes("насуп"))show("","angry",false);else if(q.includes("испуг")||q.includes("страх")||q.includes("бойся"))show("","scared",false);else if(q.includes("удив")||q.includes("открыт")||q.includes("шок")||q.includes("ого"))show("","wide",false);else if(q.includes("радост")||q.includes("улыб"))show("","happy",false);else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))show("mx","",false);else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))show("st","",false);else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))show("sv","",false);else if(q.includes("ошиб")||q.includes("эррор"))show("er","",false);else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))show("sm","",false);else if(q.includes("отбой")||q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи"))show("","",false);else if(q.includes("джей")||q.includes("син")||q.includes("долл")||q.includes("масло")||q.includes("перегрев"))show("","scared",true);else if(q.includes("привет")||q.includes("узи")||q.includes("ви")||q.includes("тесс")||q.includes("собак")||q.includes("ретривер")||q.includes("печень"))show("","happy",true);}
 </script>
 </body>
 </html>
