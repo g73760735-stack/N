@@ -14,8 +14,7 @@ body.hack{background:#160024;color:#d500ff}
 .emo.sh{animation:sh 0.1s infinite}
 @keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
-#mx{font-size:32vw;margin-top:-18vh;text-shadow:0 0 35px #ffea00}
-#jaw{display:none;position:fixed;bottom:0;left:0;width:100%;height:34vh;pointer-events:none;z-index:20;filter:drop-shadow(0 -6px 18px rgba(255,255,255,0.4))}
+#mx{display:none;width:82vw;max-width:500px}
 #st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
 .erbox,.rbbox{display:none;flex-direction:column;align-items:center;gap:12px}
@@ -51,6 +50,17 @@ body.hack{background:#160024;color:#d500ff}
     <path d="M 32 82 Q 36 96 48 106 M 24 88 Q 29 102 42 112 M 16 94 Q 22 108 36 118" fill="none" stroke="#ffea00" stroke-width="3" stroke-linecap="round"/>
     <path d="M 188 82 Q 184 96 172 106 M 196 88 Q 191 102 178 112 M 204 94 Q 198 108 184 118" fill="none" stroke="#ffea00" stroke-width="3" stroke-linecap="round"/>
   </svg>
+  <svg id="mx" viewBox="0 0 240 165">
+    <g style="filter:drop-shadow(0 0 18px #ffea00)">
+      <line x1="42" y1="24" x2="198" y2="88" stroke="#ffea00" stroke-width="19" stroke-linecap="round"/>
+      <line x1="198" y1="24" x2="42" y2="88" stroke="#ffea00" stroke-width="19" stroke-linecap="round"/>
+    </g>
+    <g style="filter:drop-shadow(0 0 6px rgba(255,255,255,0.6))">
+      <path d="M 28 104 Q 120 144 212 104 Q 120 164 28 104 Z" fill="none" stroke="#f0f4f8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 46 112 Q 120 148 194 112" fill="none" stroke="#f0f4f8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 52 113 L 60 128 L 70 119 M 86 123 L 93 135 L 101 126 M 114 128 L 120 139 L 126 128 M 139 126 L 147 135 L 154 123 M 170 119 L 180 128 L 188 113" fill="none" stroke="#f0f4f8" stroke-width="2.2" stroke-linejoin="round"/>
+    </g>
+  </svg>
   <svg class="sv" id="sv" viewBox="0 0 100 100">
     <polygon id="p1" points="50,24 73,64 27,64" fill="none" stroke="#ffea00" stroke-width="4.5"/>
     <polygon id="p2" points="50,36 63,58 37,58" fill="none" stroke="#ffea00" stroke-width="2.5"/>
@@ -66,14 +76,8 @@ body.hack{background:#160024;color:#d500ff}
     <svg class="rbicon" viewBox="0 0 100 100"><path d="M 50 16 A 34 34 0 1 1 20 66" fill="none" stroke="#ffea00" stroke-width="9" stroke-linecap="round"/><polygon points="50,4 66,18 50,32" fill="#ffea00"/></svg>
     <div class="rbtxt">REBOOTING...</div>
   </div>
-  <div class="t" id="mx">X</div><div class="t" id="rps">КАМЕНЬ</div><div class="t" id="sm">SLEEP MODE</div><div class="t" id="st">SYSTEM STOPPED</div>
+  <div class="t" id="rps">КАМЕНЬ</div><div class="t" id="sm">SLEEP MODE</div><div class="t" id="st">SYSTEM STOPPED</div>
 </div>
-<svg id="jaw" viewBox="0 0 400 160" preserveAspectRatio="none">
-  <path d="M 0 38 L 176 38 L 200 10 L 224 38 L 400 38 L 400 160 L 0 160 Z" fill="#f5f7fa"/>
-  <path d="M 38 48 Q 200 144 362 48 Q 200 112 38 48 Z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M 56 59 Q 200 124 344 59" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 94 64 L 106 90 L 122 69 M 148 73 L 148 99 M 174 76 L 174 102 M 200 77 L 200 103 M 226 76 L 226 102 M 252 73 L 252 99 M 278 69 L 294 90 L 306 64" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
 <div id="stbar">Коснись экрана для запуска</div>
 <script>
 var started=false,rec=null,emoTmr=null,swTmr=null,rbTmr=null;
@@ -82,7 +86,7 @@ function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.se
 function boot(){if(started)return;started=true;show("","happy",true);initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
 function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy",true);return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
-function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";rb.style.display=id=="rb"?"flex":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";jaw.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
+function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";rb.style.display=id=="rb"?"flex":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
 function show(id,cls,temp){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);var isEye=(!id||id=="esc"||id=="ean"||id=="ewd");if(isEye){vb.classList.add("shut");swTmr=setTimeout(function(){m(id,cls);vb.classList.remove("shut");},165);}else{vb.classList.remove("shut");m(id,cls);}if(temp){emoTmr=setTimeout(function(){show("","",false);},2000);}}
 function rebootNorm(){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);vb.classList.remove("shut");m("rb","");rbTmr=setTimeout(function(){show("","",false);},1100);}
 function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy",true);setTimeout(function(){rps.innerText=p;show("rps","",false);},900);}
