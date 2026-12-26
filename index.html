@@ -6,7 +6,8 @@
 <style>
 html,body{background:#000;color:#ffea00;font-family:monospace;margin:0;height:100%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;cursor:pointer}
 body.hack{background:#160024;color:#d500ff}
-.v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none}
+.v{height:75%;width:100%;display:flex;align-items:center;justify-content:center;gap:12vw;pointer-events:none;transition:transform 0.16s cubic-bezier(.4,0,.2,1)}
+.v.shut{transform:scaleY(0.02)!important}
 .e{width:20vw;height:30vw;max-width:150px;max-height:220px;background:#ffea00;border-radius:50%;box-shadow:0 0 35px #ffea00;transition:0.25s ease-out}
 .e.happy{background:0;box-shadow:none;border-top:15px solid #ffea00;border-radius:50% 50% 0 0;height:14vw;margin-top:6vw}
 .emo{display:none;width:74vw;max-width:460px;filter:drop-shadow(0 0 22px #ffea00)}
@@ -16,8 +17,10 @@ body.hack{background:#160024;color:#d500ff}
 #mx{font-size:30vw}
 #st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
-.erbox{display:none;flex-direction:column;align-items:center;gap:10px}
+.erbox,.rbbox{display:none;flex-direction:column;align-items:center;gap:12px}
 .ertxt{color:#ff2a2a;font-size:10vw;font-weight:bold;letter-spacing:4px}
+.rbtxt{font-size:6vw;font-weight:bold;letter-spacing:3px;text-shadow:0 0 15px #ffea00}
+.rbicon{width:24vw;height:24vw;max-width:140px;max-height:140px;animation:sp 0.9s linear infinite;filter:drop-shadow(0 0 15px #ffea00)}
 .sv{display:none;width:32vw;height:32vw;max-width:210px;max-height:210px;animation:sp 6s linear infinite}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
@@ -26,7 +29,7 @@ body.hack{background:#160024;color:#d500ff}
 </style>
 </head>
 <body>
-<div class="v">
+<div class="v" id="vb">
   <div class="e" id="e1"></div><div class="e" id="e2"></div>
   <svg class="emo sh" id="esc" viewBox="0 0 220 130">
     <path d="M 38 42 Q 62 32 76 18" fill="none" stroke="#ffea00" stroke-width="4.5" stroke-linecap="round"/>
@@ -58,20 +61,25 @@ body.hack{background:#160024;color:#d500ff}
     <svg width="150" height="150" viewBox="0 0 100 100"><polygon points="50,10 92,86 8,86" fill="none" stroke="#ff2a2a" stroke-width="7"/><line x1="50" y1="36" x2="50" y2="62" stroke="#ff2a2a" stroke-width="8"/><circle cx="50" cy="74" r="4.5" fill="#ff2a2a"/></svg>
     <div class="ertxt">ERROR</div>
   </div>
+  <div class="rbbox" id="rb">
+    <svg class="rbicon" viewBox="0 0 100 100"><path d="M 50 16 A 34 34 0 1 1 20 66" fill="none" stroke="#ffea00" stroke-width="9" stroke-linecap="round"/><polygon points="50,4 66,18 50,32" fill="#ffea00"/></svg>
+    <div class="rbtxt">REBOOTING...</div>
+  </div>
   <div class="t" id="mx">X</div><div class="t" id="rps">КАМЕНЬ</div><div class="t" id="sm">SLEEP MODE</div><div class="t" id="st">SYSTEM STOPPED</div>
 </div>
 <div id="stbar">Коснись экрана для запуска</div>
 <script>
-var started=false,rec=null,emoTmr=null;
-setInterval(function(){if(e1.style.display=="none"||e1.className!="e")return;var r=Math.random();if(r<0.22){e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);}else if(r<0.45){e1.style.transform="";e2.style.transform="";}else{var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";}},1800);
+var started=false,rec=null,emoTmr=null,swTmr=null,rbTmr=null;
+setInterval(function(){if(vb.classList.contains("shut")||e1.style.display=="none"||e1.className!="e")return;var r=Math.random();if(r<0.22){e1.style.transform="scaleY(0.06)";e2.style.transform="scaleY(0.06)";setTimeout(function(){if(e1.className=="e"){e1.style.transform="";e2.style.transform="";}},140);}else if(r<0.45){e1.style.transform="";e2.style.transform="";}else{var x=Math.floor(Math.random()*36)-18,y=Math.floor(Math.random()*22)-11;e1.style.transform="translate("+x+"px,"+y+"px)";e2.style.transform="translate("+x+"px,"+y+"px)";}},1800);
 function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.setAttribute("stroke",c);l2.setAttribute("stroke",c);l3.setAttribute("stroke",c);a1.setAttribute("fill",c);a2.setAttribute("fill",c);a3.setAttribute("fill",c);}
 function boot(){if(started)return;started=true;show("","happy",true);initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
 function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy",true);return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
-function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
-function show(id,cls,temp){clearTimeout(emoTmr);m(id,cls);if(temp){emoTmr=setTimeout(function(){m("","");},2000);}}
+function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";rb.style.display=id=="rb"?"flex":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
+function show(id,cls,temp){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);var isEye=(!id||id=="esc"||id=="ean"||id=="ewd");if(isEye){vb.classList.add("shut");swTmr=setTimeout(function(){m(id,cls);vb.classList.remove("shut");},165);}else{vb.classList.remove("shut");m(id,cls);}if(temp){emoTmr=setTimeout(function(){show("","",false);},2000);}}
+function rebootNorm(){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);vb.classList.remove("shut");m("rb","");rbTmr=setTimeout(function(){show("","",false);},1100);}
 function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy",true);setTimeout(function(){rps.innerText=p;show("rps","",false);},900);}
-function runCmd(q){if(q.includes("взлом")||q.includes("хак"))show("svuzi","",false);else if(q.includes("хмур")||q.includes("сердит")||q.includes("злой")||q.includes("насуп"))show("ean","",false);else if(q.includes("испуг")||q.includes("страх")||q.includes("бойся"))show("esc","",false);else if(q.includes("удив")||q.includes("открыт")||q.includes("шок")||q.includes("ого"))show("ewd","",false);else if(q.includes("радост")||q.includes("улыб"))show("","happy",false);else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))show("mx","",false);else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))show("st","",false);else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))show("sv","",false);else if(q.includes("ошиб")||q.includes("эррор"))show("er","",false);else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))show("sm","",false);else if(q.includes("отбой")||q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("включи"))show("","",false);else if(q.includes("джей")||q.includes("син")||q.includes("долл")||q.includes("масло")||q.includes("перегрев"))show("esc","",true);else if(q.includes("привет")||q.includes("узи")||q.includes("ви")||q.includes("тесс")||q.includes("собак")||q.includes("ретривер")||q.includes("печень"))show("","happy",true);}
+function runCmd(q){if(q.includes("взлом")||q.includes("хак"))show("svuzi","",false);else if(q.includes("хмур")||q.includes("сердит")||q.includes("злой")||q.includes("насуп"))show("ean","",false);else if(q.includes("испуг")||q.includes("страх")||q.includes("бойся"))show("esc","",false);else if(q.includes("удив")||q.includes("открыт")||q.includes("шок")||q.includes("ого"))show("ewd","",false);else if(q.includes("радост")||q.includes("улыб"))show("","happy",false);else if(q.includes("камень")||q.includes("ножниц")||q.includes("бумаг")||q.includes("сыграем")||q.includes("игра"))playRPS();else if(q.includes("икс")||q.includes("x")||q.includes("бое")||q.includes("атак")||q.includes("уби"))show("mx","",false);else if(q.includes("стоп")||q.includes("останов")||q.includes("выкл"))show("st","",false);else if(q.includes("солв")||q.includes("абсол")||q.includes("треуг"))show("sv","",false);else if(q.includes("ошиб")||q.includes("эррор"))show("er","",false);else if(q.includes("сон")||q.includes("спи")||q.includes("слип"))show("sm","",false);else if(q.includes("отбой")||q.includes("норм")||q.includes("обыч")||q.includes("верн")||q.includes("перезагруз")||q.includes("включи"))rebootNorm();else if(q.includes("джей")||q.includes("син")||q.includes("долл")||q.includes("масло")||q.includes("перегрев"))show("esc","",true);else if(q.includes("привет")||q.includes("узи")||q.includes("ви")||q.includes("тесс")||q.includes("собак")||q.includes("ретривер")||q.includes("печень"))show("","happy",true);}
 </script>
 </body>
 </html>
