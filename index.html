@@ -14,7 +14,8 @@ body.hack{background:#160024;color:#d500ff}
 .emo.sh{animation:sh 0.1s infinite}
 @keyframes sh{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
 .t{display:none;font-size:10vw;font-weight:bold;text-align:center}
-#mx{font-size:30vw}
+#mx{font-size:32vw;margin-top:-18vh;text-shadow:0 0 35px #ffea00}
+#jaw{display:none;position:fixed;bottom:0;left:0;width:100%;height:34vh;pointer-events:none;z-index:20;filter:drop-shadow(0 -6px 18px rgba(255,255,255,0.45))}
 #st{color:#ff2a2a;border:4px solid #ff2a2a;padding:15px 25px}
 #rps{font-size:11vw;border:3px solid #ffea00;padding:15px 25px;border-radius:14px}
 .erbox,.rbbox{display:none;flex-direction:column;align-items:center;gap:12px}
@@ -25,7 +26,7 @@ body.hack{background:#160024;color:#d500ff}
 .sv.uzi{width:76vw;height:76vw;max-width:440px;max-height:440px;animation:ub 0.7s infinite}
 @keyframes sp{100%{transform:rotate(360deg)}}
 @keyframes ub{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
-#stbar{position:fixed;bottom:18px;font-size:14px;opacity:0.6;pointer-events:none;text-align:center}
+#stbar{position:fixed;bottom:14px;font-size:14px;opacity:0.6;pointer-events:none;text-align:center;z-index:30}
 </style>
 </head>
 <body>
@@ -67,6 +68,17 @@ body.hack{background:#160024;color:#d500ff}
   </div>
   <div class="t" id="mx">X</div><div class="t" id="rps">КАМЕНЬ</div><div class="t" id="sm">SLEEP MODE</div><div class="t" id="st">SYSTEM STOPPED</div>
 </div>
+<svg id="jaw" viewBox="0 0 400 160" preserveAspectRatio="none">
+  <path d="M 0 36 L 178 36 L 200 10 L 222 36 L 400 36 L 400 160 L 0 160 Z" fill="#f5f7fa"/>
+  <path d="M 55 58 Q 200 148 345 58 Q 200 105 55 58 Z" fill="#08080a" stroke="#111" stroke-width="4"/>
+  <polygon points="92,74 114,79 102,102" fill="#fff"/>
+  <polygon points="145,86 168,89 156,112" fill="#fff"/>
+  <polygon points="232,89 255,86 244,112" fill="#fff"/>
+  <polygon points="286,79 308,74 298,102" fill="#fff"/>
+  <polygon points="122,104 142,106 132,86" fill="#fff"/>
+  <polygon points="190,108 210,108 200,88" fill="#fff"/>
+  <polygon points="258,106 278,104 268,86" fill="#fff"/>
+</svg>
 <div id="stbar">Коснись экрана для запуска</div>
 <script>
 var started=false,rec=null,emoTmr=null,swTmr=null,rbTmr=null;
@@ -75,7 +87,7 @@ function setCol(c){p1.setAttribute("stroke",c);p2.setAttribute("stroke",c);l1.se
 function boot(){if(started)return;started=true;show("","happy",true);initMic();}
 window.addEventListener("touchstart",boot);window.addEventListener("click",boot);
 function initMic(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){stbar.innerText="Нет микрофона";return;}rec=new R();rec.lang="ru-RU";rec.onstart=function(){stbar.innerText="Слушаю: скажи 'Эн...'";};rec.onend=function(){setTimeout(function(){try{rec.start();}catch(e){}},200);};rec.onerror=function(){setTimeout(function(){try{rec.start();}catch(e){}},400);};rec.onresult=function(e){var raw=e.results.item(0).item(0).transcript.toLowerCase().trim();stbar.innerText="Услышал: "+raw;if(raw=="эн"||raw=="эм"||raw=="эй"||raw=="н"||raw=="м"){show("","happy",true);return;}var ok=false,q=raw;if(raw.indexOf("эн ")==0||raw.indexOf("эм ")==0||raw.indexOf("эй ")==0||raw.indexOf("эн,")==0||raw.indexOf("эм,")==0){ok=true;q=raw.slice(2).trim();}else if(raw.indexOf("н ")==0||raw.indexOf("м ")==0){ok=true;q=raw.slice(1).trim();}if(ok&&q)runCmd(q);};try{rec.start();}catch(e){}}
-function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";rb.style.display=id=="rb"?"flex":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
+function m(id,cls){document.body.className="";setCol("#ffea00");e1.style.transform="";e2.style.transform="";e1.style.display=id?"none":"block";e2.style.display=id?"none":"block";e1.className="e "+(cls||"");e2.className="e "+(cls||"");esc.style.display=id=="esc"?"block":"none";ean.style.display=id=="ean"?"block":"none";ewd.style.display=id=="ewd"?"block":"none";rb.style.display=id=="rb"?"flex":"none";sv.className="sv";mx.style.display=id=="mx"?"block":"none";jaw.style.display=id=="mx"?"block":"none";rps.style.display=id=="rps"?"block":"none";sv.style.display=(id=="sv"||id=="svuzi")?"block":"none";if(id=="svuzi"){sv.className="sv uzi";setCol("#d500ff");document.body.className="hack";}er.style.display=id=="er"?"flex":"none";sm.style.display=id=="sm"?"block":"none";st.style.display=id=="st"?"block":"none";}
 function show(id,cls,temp){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);var isEye=(!id||id=="esc"||id=="ean"||id=="ewd");if(isEye){vb.classList.add("shut");swTmr=setTimeout(function(){m(id,cls);vb.classList.remove("shut");},165);}else{vb.classList.remove("shut");m(id,cls);}if(temp){emoTmr=setTimeout(function(){show("","",false);},2000);}}
 function rebootNorm(){clearTimeout(emoTmr);clearTimeout(swTmr);clearTimeout(rbTmr);vb.classList.remove("shut");m("rb","");rbTmr=setTimeout(function(){show("","",false);},1100);}
 function playRPS(){var a=["КАМЕНЬ","НОЖНИЦЫ","БУМАГА"],p=a[Math.floor(Math.random()*3)];show("","happy",true);setTimeout(function(){rps.innerText=p;show("rps","",false);},900);}
